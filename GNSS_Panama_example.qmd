@@ -1,0 +1,57 @@
+---
+title: "GNSS_Panama_example"
+author: "Samuel Grubinger & John Godlee"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Data
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+library(tidyverse)
+
+# list all the PPK outputs within the file structure
+ppk = list.files(path = "./data_Panama", pattern = "*.pos$", full.names = TRUE, recursive = TRUE)
+# only .pos, not _events.pos
+ppk = ppk[str_which(ppk, "_events", negate = TRUE)]
+
+solutions = ppk %>% 
+  lapply(function(x) {
+    
+    # extract indentifying information from the pathnames
+    correction = str_split(x, "_")[[1]] %>% tail(1) %>% str_remove(".pos")
+    name = str_split(x, "/")[[1]] %>% tail(3) %>% head(1)
+    name_split = name %>% str_split("_") %>% unlist()
+    
+    # get the number of rows in the file with a comment, %
+    n = x %>%  read_lines() %>% str_which(pattern = "^%") %>% max()
+
+    # read the file starting at the first commented line, the header
+    t = read.table(x, skip = n - 1, sep = "", header = TRUE, check.names = FALSE) %>% 
+      dplyr::rename("Date" = "%") %>% 
+      dplyr::mutate(plot_id = name_split[1],
+                    point_id = name_split[2],
+                    duration = name_split[3],
+                    reach = name_split[4])
+    
+    }) %>% 
+  bind_rows()
+
+```
+
+You can add options to executable code like this
+
+```{r}
+
+solutions %>% 
+  dplyr::mutate()
+
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
