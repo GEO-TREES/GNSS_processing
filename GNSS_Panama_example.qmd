@@ -162,7 +162,7 @@ There is considerable variation in the spatial distribution of solutions by log 
 
 ```{r fig.height=12,fig.width=8}
 s = solutions %>%
-  filter(plot_id == "ElCharco" & point_id == "00-05" & ratio > 1) %>% 
+  filter(plot_id == "ElCharco" & point_id == "05-01" & ratio > 1) %>% 
   mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
@@ -250,12 +250,15 @@ s_poly %>%
 
 ```
 
-The `echo: false` option disables the printing of code (only output is displayed).
+## BCI base vs. local base
+
+Performing PPK to the BCI permanent base vs. a local base log corrected to the BCI permanent base gives different results. We don't quite know why they are so different.
 
 ```{r}
 
 s = solutions %>%
-  filter(plot_id == "Gigante" & point_id == "000-440") %>% 
+  filter(plot_id == "Gigante" & point_id == "000-440") %>%
+  # filter(plot_id == "Enders" & point_id == "000-200") %>% 
   mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
@@ -281,7 +284,9 @@ s = solutions %>%
 
 ```
 
-```{r fig.height=10,fig.width=8}
+The difference between base corrections results in slightly different polygons; some points are different by a few meters.
+
+```{r fig.height=8,fig.width=8}
 
 s = solutions %>%
   filter(plot_id == "Enders") %>% 
@@ -312,6 +317,57 @@ s_poly %>%
   geom_sf(size = .5, fill = NA) +
   geom_sf(data = s %>% filter(QQ != "single"), size = 1, fill = NA) +
   # geom_sf(data = gigante_poly, color = "black", fill = NA) +
+  # geom_sf(data = filter(garmin_points, Parcela == "PCharco"), 
+  #         color = "black", 
+  #         fill = NA, 
+  #         size = 2,
+  #         aes(shape = handheld)) +
+  scale_shape_manual(values = c(21, 23)) +
+  # geom_sf(data = filter(garmin_poly, Parcela == "PCharco"),
+  #         fill = NA, 
+  #         size = 1,
+  #         alpha = .1,
+  #         color = "black",
+  #         aes(linetype = date)) +
+  coord_sf(datum = st_crs(s)) +
+  theme_bw() +
+  # colors_QQ +
+  theme(axis.text.x = element_text(angle = 90)) 
+```
+
+The Gigante plot is rotated compared to the idealized rectangular plot on the STRI portal.
+
+```{r fig.height=10,fig.width=8}
+
+s = solutions %>%
+  filter(plot_id == "Gigante") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>% 
+  distinct(plot_id, QQ, point_id, duration, reach, correction, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, correction, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid() %>% 
+  filter(reach == "rs4")
+
+s_poly = s %>% 
+  filter(QQ != "single") %>%  
+  group_by(plot_id, duration, reach, correction, QQ) %>% 
+  arrange(point_id) %>% 
+  summarize(geometry = st_union(geometry)) %>% 
+  st_convex_hull() %>%
+  st_cast("POLYGON")
+
+
+s_poly %>% 
+  filter(QQ == "float"
+  #        # & duration == "35min"
+         ) %>%
+  ggplot(aes(color = correction)) +
+  geom_sf(size = .5, fill = NA) +
+  geom_sf(data = s %>% filter(QQ != "single"), size = 1, fill = NA) +
+  geom_sf(data = gigante_poly, color = "black", fill = NA) +
   # geom_sf(data = filter(garmin_points, Parcela == "PCharco"), 
   #         color = "black", 
   #         fill = NA, 
