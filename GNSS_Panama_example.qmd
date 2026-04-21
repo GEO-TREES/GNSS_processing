@@ -1,6 +1,6 @@
 ---
 title: "GNSS_Panama_example"
-author: "Samuel Grubinger & John Godlee"
+author: "Samuel Grubinger & John L. Godlee"
 format: html
 editor: visual
 ---
