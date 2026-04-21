@@ -5,13 +5,11 @@ format: html
 editor: visual
 ---
 
-## Quarto
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
 ## Data
 
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+Load in the processed Emlid solutions data collected by Sam and Fernando at El Charco and Gigante, and handheld data from Pablo (2022?) and polygons from the STRI GIS portal for comparison.
+
+At El Charco, we collected 5 min, 10 min, and 20 min logs at each point with each Emlid (RS2 and RS4). Sam also combined these RINEX files to generate a 35 min log for each point.
 
 ```{r}
 
@@ -21,6 +19,9 @@ library(tidyverse)
 library(sf)
 library(ggExtra)
 library(lubridate)
+
+# load the STRI GIS portal Gigante ferilization plot polygon
+gigante_poly = st_read("./data_Panama/Gigante_Fertilization_Plot_2490064958657872616.gpkg")
 
 # read the handheld waypoints from the Garmin
 coordenadas = read.csv("./data_Panama/Garmin/Coordenadas_CTFS_Trimble_R8_20015.csv") %>%
@@ -88,6 +89,10 @@ colors_reach = scale_color_manual(values = c("rs2" = "steelblue3",
 #                                             "20min" = "royalblue3"))
 ```
 
+## RS2 vs. RS4 (solutions)
+
+The uncertainties produced for the RS4 are consistently lower for the RS4 than the RS2. However, these values are in the range of a few centimeters for both instruments and are not very meaningful; they likely don't capture the largest source of error, which is atmospheric.
+
 ```{r fig.height=10,fig.width=10}
 
 # solutions_filtered = solutions %>% 
@@ -105,7 +110,7 @@ solutions %>%
   mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2)) %>% 
-  ggplot(aes(x = reach, y = log(ratio), fill = reach)) +
+  ggplot(aes(x = reach, y = sd_xy, fill = reach)) +
   geom_boxplot() +
   theme_bw() +
   fill_reach +
@@ -114,9 +119,7 @@ solutions %>%
 
 ```
 
-The `echo: false` option disables the printing of code (only output is displayed).
-
-You can add options to executable code like this
+The RS4 generates many more solutions for a given time logging, and a higher proportion of fix solutions.
 
 ```{r fig.height=10,fig.width=10}
 
@@ -133,6 +136,10 @@ solutions %>%
              scales = "free_x")
 ```
 
+## 
+
+Interestingly, the RS2 records a higher number of satellites for its solutions, but higher uncertainties for a given number of satellites.
+
 ```{r fig.height=10,fig.width=10}
 
 solutions %>%
@@ -140,7 +147,7 @@ solutions %>%
   mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2)) %>% 
-  ggplot(aes(x = ns, y = ratio, color = QQ)) +
+  ggplot(aes(x = ns, y = sd_xy, color = QQ)) +
   geom_point() +
   theme_bw() +
   colors_QQ +
@@ -149,9 +156,13 @@ solutions %>%
 
 ```
 
+## Geolocation of solutions
+
+There is considerable variation in the spatial distribution of solutions by log duration, and it varies from point to point. No clear pattern in RS2 vs. RS4 here.
+
 ```{r fig.height=12,fig.width=8}
 s = solutions %>%
-  filter(plot_id == "ElCharco" & point_id == "00-00" & ratio > 1) %>% 
+  filter(plot_id == "ElCharco" & point_id == "00-05" & ratio > 1) %>% 
   mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
@@ -168,8 +179,9 @@ s %>%
   colors_QQ +
   theme(axis.text.x = element_text(angle = 90)) +
   facet_grid(duration ~ reach)
-
 ```
+
+The RS2 and RS4 gave us similar results taken on the same day. There are large discrepcenies with handheld points.
 
 ```{r fig.height=8,fig.width=8}
 
@@ -232,6 +244,7 @@ s_poly %>%
   #         aes(linetype = date)) +
   coord_sf(datum = st_crs(s)) +
   theme_bw() +
+
   colors_reach +
   theme(axis.text.x = element_text(angle = 90)) 
 
@@ -268,7 +281,7 @@ s = solutions %>%
 
 ```
 
-```{r}
+```{r fig.height=10,fig.width=8}
 
 s = solutions %>%
   filter(plot_id == "Enders") %>% 
@@ -276,20 +289,43 @@ s = solutions %>%
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
   st_transform(crs = 32617) %>% 
-  mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2))
+  distinct(plot_id, QQ, point_id, duration, reach, correction, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, correction, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid() %>% 
+  filter(reach == "rs4")
+
+s_poly = s %>% 
+  filter(QQ != "single") %>%  
+  group_by(plot_id, duration, reach, correction, QQ) %>% 
+  arrange(point_id) %>% 
+  summarize(geometry = st_union(geometry)) %>% 
+  st_convex_hull() %>%
+  st_cast("POLYGON")
 
 
-s %>% 
-  filter(QQ == "float") %>%
-  st_centroid() 
-# %>% 
-#   ggplot(aes(color = correction)) +
-#   geom_sf(size = .1) +
-#   coord_sf(datum = st_crs(s)) +
-#   theme_bw() +
-#   # colors_QQ +
-#   theme(axis.text.x = element_text(angle = 90)) 
-# # +
-# #   facet_grid(. ~ correction)
-
+s_poly %>% 
+  filter(QQ == "float"
+  #        # & duration == "35min"
+         ) %>%
+  ggplot(aes(color = correction)) +
+  geom_sf(size = .5, fill = NA) +
+  geom_sf(data = s %>% filter(QQ != "single"), size = 1, fill = NA) +
+  # geom_sf(data = gigante_poly, color = "black", fill = NA) +
+  # geom_sf(data = filter(garmin_points, Parcela == "PCharco"), 
+  #         color = "black", 
+  #         fill = NA, 
+  #         size = 2,
+  #         aes(shape = handheld)) +
+  scale_shape_manual(values = c(21, 23)) +
+  # geom_sf(data = filter(garmin_poly, Parcela == "PCharco"),
+  #         fill = NA, 
+  #         size = 1,
+  #         alpha = .1,
+  #         color = "black",
+  #         aes(linetype = date)) +
+  coord_sf(datum = st_crs(s)) +
+  theme_bw() +
+  # colors_QQ +
+  theme(axis.text.x = element_text(angle = 90)) 
 ```
