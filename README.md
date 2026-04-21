@@ -9,6 +9,7 @@ TO DO:
 - [ ] Preliminary protocol for the Thais to use
 
 Figures for GNSS protocol:
+- [ ] example of BIOMASS R package adjusment of plot based on coordinates
 - [ ] map: comparison of 35-min results and handheld points overlaid on CHM at el Charco, to demonstrate accuracy of handheld. 
 - [ ] example of float and fix points for 5, 10, 20, 35 min at one point, to show how variable solutions are for short durations
 - [ ] map of gigante, with CHM, plot showing points and BIOMASS R output
