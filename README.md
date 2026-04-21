@@ -4,6 +4,10 @@ https://docs.google.com/document/d/1OhKswemZykDQaX7irfUTQI0AuXsUJuYtQf_9SPV3WI0/
 
 TO DO:
 
+- [ ] Sam recs from time in the field (battery life, logging time, etc.) 3.2 / 3.3.?
+- [ ] Sam to send data to John and Fernando
+- [ ] Preliminary protocol for the Thais to use
+
 Figures for GNSS protocol:
 - [ ] map: comparison of 35-min results and handheld points overlaid on CHM at el Charco, to demonstrate accuracy of handheld. 
 - [ ] example of float and fix points for 5, 10, 20, 35 min at one point, to show how variable solutions are for short durations
