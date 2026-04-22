@@ -194,12 +194,19 @@ s2 = bind_cols(s, coords) %>%
   summarize(X_centroid = mean(X),
             Y_centroid = mean(Y))
 
+
 s3 = s %>% 
   bind_cols(coords) %>% 
   left_join(s2) %>% 
   mutate(X_dif = X_centroid - X,
          Y_dif = Y_centroid - Y,
          XY_dif = sqrt(X_dif^2 + Y_dif^2))
+
+s3_duration = s3 %>% 
+  st_drop_geometry() %>% 
+  group_by(point_id, plot_id, duration, reach, QQ) %>% 
+  summarize(X_dif = mean(X_dif),
+            Y_dif = mean(Y_dif))
 
 s3 %>% 
   filter(plot_id == "ElCharco" & point_id == "05-01") %>%
@@ -240,7 +247,7 @@ s3 %>%
 s3 %>%
   filter(plot_id == "ElCharco") %>% 
   ggplot(aes(x = X_dif, y = Y_dif, color = QQ)) +
-  geom_point(size = 1) +
+  geom_point(size = .5) +
   annotate(geom = "point", x = 0, y = 0, color = "black", size = 3, shape = 10) +
   # geom_point(aes(color = reach)) +
   theme_bw() +
@@ -250,6 +257,26 @@ s3 %>%
        x = "X distance to centroid of 35 min log") +
   facet_grid(reach ~ duration)
 ```
+Across the different log durations and between the RS2 and RS4, averaged solutions were still mostly within ~5 m of each other.
+
+```{r fig.height=6,fig.width=12}
+#| echo: false
+
+
+s3_duration %>%
+  filter(plot_id == "ElCharco" & QQ != "single") %>% 
+  ggplot(aes(x = X_dif, y = Y_dif, color = QQ)) +
+  geom_point(size = 2) +
+  annotate(geom = "point", x = 0, y = 0, color = "black", size = 3, shape = 10) +
+  # geom_point(aes(color = reach)) +
+  theme_bw() +
+  fill_reach +
+  colors_QQ +
+  labs(y = "Y distance to centroid of 35 min log",
+       x = "X distance to centroid of 35 min log") +
+  facet_grid(reach ~ duration)
+```
+
 
 ```{r fig.height=8,fig.width=8}
 #| echo: false
