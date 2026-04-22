@@ -1,0 +1,59 @@
+# Ignore directories
+old/
+
+# Ignore .ipynb_checkpoints/ directories anywhere in the repo
+**/.ipynb_checkpoints/
+
+# Ignore .drawio output and backup files
+drawio/.*.drawio.bkp
+drawio/*.drawio.bkp
+drawio/*.pdf
+drawio/*.png
+
+# Ignore Quarto outputs
+panama_example/*.html
+
+# macOS system files
+.DS_Store
+.LSOverride
+
+# Thumbnails
+._*
+
+# Spotlight
+.Spotlight-V100
+
+# Trash
+.Trashes
+
+# macOS system logs
+*.swp
+
+# macOS resource forks
+*.fseventsd
+.fseventsd
+
+# macOS metadata
+*.DocumentRevisions-V100
+.DocumentRevisions-V100
+.TemporaryItems
+.apdisk
+.VolumeIcon.icns
+
+# macOS disk image files
+*.dmg
+
+# iCloud files
+*.icloud
+
+# Finder settings
+Icon?
+
+# R temporary files
+*.Rhistory
+*.Rapp.history
+*.RData
+*.Ruserdata
+.Rproj.user/
+Rplots.pdf
+
