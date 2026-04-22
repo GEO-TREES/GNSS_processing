@@ -1,8 +1,16 @@
 ---
 title: "GNSS_Panama_example"
-author: "Samuel Grubinger & John L. Godlee"
-format: html
-editor: visual
+author: "Samuel Grubinger, John Godlee, & Fernando Aurauz"
+format: 
+  html:
+    embed-resources: true
+    toc: true
+    toc-location: left
+    toc-title: "Contents"
+    number-sections: true
+    code-fold: "show"
+    df-print: "paged"
+    page-layout: full
 ---
 
 ## Data
@@ -12,6 +20,7 @@ Load in the processed Emlid solutions data collected by Sam and Fernando at El C
 At El Charco, we collected 5 min, 10 min, and 20 min logs at each point with each Emlid (RS2 and RS4). Sam also combined these RINEX files to generate a 35 min log for each point.
 
 ```{r}
+#| echo: false
 
 # install.packages("ggExtra")
 
@@ -68,6 +77,8 @@ write.csv(solutions, "./solutions_Panama_example.csv", row.names = FALSE)
 ```
 
 ```{r}
+#| echo: false
+
 # define some color schemes
 
 colors_QQ = scale_color_manual(values = c("float" = "goldenrod2",
@@ -94,6 +105,8 @@ colors_reach = scale_color_manual(values = c("rs2" = "steelblue3",
 The uncertainties produced for the RS4 are consistently lower for the RS4 than the RS2. However, these values are in the range of a few centimeters for both instruments and are not very meaningful; they likely don't capture the largest source of error, which is atmospheric.
 
 ```{r fig.height=10,fig.width=10}
+#| echo: false
+
 
 # solutions_filtered = solutions %>% 
 #   filter()
@@ -122,6 +135,8 @@ solutions %>%
 The RS4 generates many more solutions for a given time logging, and a higher proportion of fix solutions.
 
 ```{r fig.height=10,fig.width=10}
+#| echo: false
+
 
 solutions %>%
   filter(plot_id == "ElCharco") %>% 
@@ -136,11 +151,11 @@ solutions %>%
              scales = "free_x")
 ```
 
-## 
-
 Interestingly, the RS2 records a higher number of satellites for its solutions, but higher uncertainties for a given number of satellites.
 
 ```{r fig.height=10,fig.width=10}
+#| echo: false
+
 
 solutions %>%
   filter(plot_id == "ElCharco") %>% 
@@ -161,16 +176,33 @@ solutions %>%
 There is considerable variation in the spatial distribution of solutions by log duration, and it varies from point to point. No clear pattern in RS2 vs. RS4 here.
 
 ```{r fig.height=12,fig.width=8}
+#| echo: false
+
+
 s = solutions %>%
-  filter(plot_id == "ElCharco" & point_id == "05-01" & ratio > 1) %>% 
   mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
          QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
   st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
-  st_transform(crs = 32617) %>% 
-  mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2))
+  st_transform(crs = 32617)
+  
+coords = st_coordinates(s)
+  
+s2 = bind_cols(s, coords) %>% 
+  st_drop_geometry() %>% 
+  filter(duration == "35min") %>% 
+  group_by(point_id) %>% 
+  summarize(X_centroid = mean(X),
+            Y_centroid = mean(Y))
 
+s3 = s %>% 
+  bind_cols(coords) %>% 
+  left_join(s2) %>% 
+  mutate(X_dif = X_centroid - X,
+         Y_dif = Y_centroid - Y,
+         XY_dif = sqrt(X_dif^2 + Y_dif^2))
 
-s %>% 
+s3 %>% 
+  filter(plot_id == "ElCharco" & point_id == "05-01") %>%
   # filter(QQ == "fix") %>%
   ggplot(aes(color = QQ)) +
   geom_sf(size = .5) +
@@ -179,11 +211,74 @@ s %>%
   colors_QQ +
   theme(axis.text.x = element_text(angle = 90)) +
   facet_grid(duration ~ reach)
+
 ```
+
+
+```{r fig.height=6,fig.width=12}
+#| echo: false
+
+
+s3 %>%
+  filter(plot_id == "ElCharco") %>% 
+  ggplot(aes(x = point_id, y = XY_dif, fill = reach)) +
+  geom_boxplot() +
+  # geom_point(aes(color = reach)) +
+  theme_bw() +
+  fill_reach +
+  colors_reach +
+  labs(y = "Euclidean distance to centroid of 35 min log") +
+  facet_grid(. ~ QQ,
+             scales = "free_x")
+```
+
+
+```{r fig.height=6,fig.width=12}
+#| echo: false
+
+
+s3 %>%
+  filter(plot_id == "ElCharco") %>% 
+  ggplot(aes(x = X_dif, y = Y_dif, color = QQ)) +
+  geom_point(size = 1) +
+  annotate(geom = "point", x = 0, y = 0, color = "black", size = 3, shape = 10) +
+  # geom_point(aes(color = reach)) +
+  theme_bw() +
+  fill_reach +
+  colors_QQ +
+  labs(y = "Y distance to centroid of 35 min log",
+       x = "X distance to centroid of 35 min log") +
+  facet_grid(reach ~ duration)
+```
+
+```{r fig.height=8,fig.width=8}
+#| echo: false
+
+
+
+# Look at the spread of each point relative to the "true" location (the centroid of the 35 min log)
+
+# average fix and float solutions to a centroid
+s = solutions %>%
+  filter(plot_id == "ElCharco" & duration == "35min") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>% 
+  distinct(plot_id, QQ, point_id, duration, reach, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid()
+
+```
+
 
 The RS2 and RS4 gave us similar results taken on the same day. There are large discrepcenies with handheld points.
 
 ```{r fig.height=8,fig.width=8}
+#| echo: false
+
+
 
 # average fix and float solutions to a centroid
 s = solutions %>%
@@ -255,6 +350,8 @@ s_poly %>%
 Performing PPK to the BCI permanent base vs. a local base log corrected to the BCI permanent base gives different results. We don't quite know why they are so different.
 
 ```{r}
+#| echo: false
+
 
 s = solutions %>%
   filter(plot_id == "Gigante" & point_id == "000-440") %>%
@@ -287,6 +384,8 @@ s = solutions %>%
 The difference between base corrections results in slightly different polygons; some points are different by a few meters.
 
 ```{r fig.height=8,fig.width=8}
+#| echo: false
+
 
 s = solutions %>%
   filter(plot_id == "Enders") %>% 
@@ -338,6 +437,8 @@ s_poly %>%
 The Gigante plot is rotated compared to the idealized rectangular plot on the STRI portal.
 
 ```{r fig.height=10,fig.width=8}
+#| echo: false
+
 
 s = solutions %>%
   filter(plot_id == "Gigante") %>% 
