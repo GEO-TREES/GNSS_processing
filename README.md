@@ -5,16 +5,16 @@ https://docs.google.com/document/d/1OhKswemZykDQaX7irfUTQI0AuXsUJuYtQf_9SPV3WI0/
 TO DO:
 
 - [ ] Sam recs from time in the field (battery life, logging time, etc.) 3.2 / 3.3.?
-- [ ] Sam to send data to John and Fernando
-- [ ] Preliminary protocol for the Thais to use
+- [x] Sam to send data to John and Fernando
+- [x] Preliminary protocol for the Thais to use
 
 Figures for GNSS protocol:
-- [ ] example of BIOMASS R package adjusment of plot based on coordinates
-- [ ] map: comparison of 35-min results and handheld points overlaid on CHM at el Charco, to demonstrate accuracy of handheld. 
+- [-] example of BIOMASS R package adjusment of plot based on coordinates
+- [-] map: comparison of 35-min results and handheld points overlaid on CHM at el Charco, to demonstrate accuracy of handheld. 
 - [ ] example of float and fix points for 5, 10, 20, 35 min at one point, to show how variable solutions are for short durations
 - [ ] map of gigante, with CHM, plot showing points and BIOMASS R output
-- [ ] Boxplots showing accuracy, number of sattelites, etc. for 5, 10, 20, 25 min durations.
-- [ ] Boxplots showing accuracy, number of sattelites, etc. for PPP vs. local base vs. BCI base. 
+- [-] Boxplots showing accuracy, number of sattelites, etc. for 5, 10, 20, 25 min durations.
+- [-] Boxplots showing accuracy, number of sattelites, etc. for PPP vs. local base vs. BCI base. 
 
 Test with additional data processing or collection
 - [ ] perform PPP to correct the Gigante local base with global networks
