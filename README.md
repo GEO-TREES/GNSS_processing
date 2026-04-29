@@ -2,10 +2,14 @@ This repository contains the GEO-TREES plot geo-location protocol document and c
 
 [GEO-TREES Plot Geo-Location Protocol](https://docs.google.com/document/d/1OhKswemZykDQaX7irfUTQI0AuXsUJuYtQf_9SPV3WI0/edit?tab=t.0)
 
-`./scripts/` contains various self-contained scripts, some with example data in `./data/` to process GNSS files.
+`./scripts/` contains various scripts for processing GNSS files.
 
-`./panama_example/` contains an analysis of testing data collecting in Panama in 2026.
+`./panama_example/` contains an analysis of test data collected in Panama in 2026.
 
-`./drawio/` contains diagrams used in the Protocol document.
+`./drawio/` contains diagrams used in the GEO-TREES Plot Geo-Location Protocol.
+
+`./data/` contains small example datasets.
+
+`./pilot_study/` contains scripts for conducting a pilot study to ascertain the minimum viable measurement period length for each survey point, and to check whether the field base-station location is suitable.
 
 
