@@ -23,15 +23,27 @@ utm_epsg <- base_utm + zone
 
 x_sf <- st_as_sf(x, coords = c("longitude.deg.", "latitude.deg."), crs = 4326)
 x_utm <- st_transform(x_sf, utm_epsg) 
+x_utm_coord <- st_coordinates(x_utm)
+colnames(x_utm_coord) <- c("x_utm", "y_utm")
 
-x <- cbind(x, st_coordinates(x_utm))
+x_lonlat_coord <- st_coordinates(x_sf)
+colnames(x_lonlat_coord) <- c("lon", "lat")
 
-# Visually inspect distribution of solutions
-ggplot() +
-  geom_sf(data = x_utm, aes(colour = Q_fac)) +
-  coord_sf(datum = st_crs(utm_epsg)) + 
-  scale_x_continuous(labels = label_comma(accuracy = 0.01)) + 
-  scale_y_continuous(labels = label_comma(accuracy = 0.01)) + 
+x_sf <- cbind(x_sf, x_utm_coord, x_lonlat_coord)
+
+# Visually inspect distribution of solutions relative to centroid
+x_cent_geom <- st_geometry(x_sf) - st_centroid(st_combine(x_sf))
+x_sf_cent <- x_sf
+st_geometry(x_sf_cent) <- x_cent_geom
+x_sf_cent_coord <- st_coordinates(x_sf_cent)
+colnames(x_sf_cent_coord) <- c("x_cent", "y_cent")
+
+x_sf <- cbind(x_sf, x_sf_cent_coord)
+
+p <- ggplot(data = st_drop_geometry(x_sf), aes(x = x_cent, y = y_cent)) +
+  geom_vline(xintercept = 0, linetype = 2) + 
+  geom_hline(yintercept = 0, linetype = 2) + 
+  geom_point(aes(colour = Q_fac)) +
   labs(
     x = "Easting (m)",
     y = "Northing (m)",
@@ -39,24 +51,27 @@ ggplot() +
   theme_bw() + 
   theme(legend.position = "bottom")
 
+p
+
+p + facet_wrap(~Q_fac)
+
 # Filter data (optional)
-# E.g. restrict to 'Fixed' (Q=1) or 'Float' (Q=2) solutions
-# x <- x[x$Q %in% c(1, 2),]
+# E.g. restrict to 'Fixed' (Q=1) and/or 'Float' (Q=2) solutions
+# x_sf <- x_sf[x$Q %in% c(1, 2),]
+# Calculate mean position
+lon_mean <- mean(x_sf$lon, na.rm = TRUE)
+lat_mean <- mean(x_sf$lat, na.rm = TRUE)
 
 # Calculate mean position
-lon_mean <- mean(x$longitude.deg., na.rm = TRUE)
-lat_mean <- mean(x$latitude.deg, na.rm = TRUE)
-
-# Calculate mean position
-X_mean <- mean(x$X, na.rm = TRUE)
-Y_mean <- mean(x$Y, na.rm = TRUE)
-Z_mean <- mean(x$height.m., na.rm = TRUE)
+X_mean <- mean(x_sf$x_utm, na.rm = TRUE)
+Y_mean <- mean(x_sf$y_utm, na.rm = TRUE)
+Z_mean <- mean(x_sf$height.m., na.rm = TRUE)
 
 # Calculate uncertainty 
 # Root Mean Square Error (RMSE) of receiver errors
-sdn_rmse <- sqrt(mean(x$sdn.m.^2, na.rm = TRUE))
-sde_rmse <- sqrt(mean(x$sde.m.^2, na.rm = TRUE))
-sdu_rmse <- sqrt(mean(x$sdu.m.^2, na.rm = TRUE))
+sdn_rmse <- sqrt(mean(x_sf$sdn.m.^2, na.rm = TRUE))
+sde_rmse <- sqrt(mean(x_sf$sde.m.^2, na.rm = TRUE))
+sdu_rmse <- sqrt(mean(x_sf$sdu.m.^2, na.rm = TRUE))
 
 # Horizontal uncertainty (Distance Root Mean Square Error - DRMSE)
 drmse <- sqrt(sdn_rmse^2 + sde_rmse^2)
