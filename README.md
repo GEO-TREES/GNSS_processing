@@ -1,23 +1,19 @@
-This repository contains the GEO-TREES plot geo-location protocol document and code for processing GNSS data.
+# GNSS_plot_location
 
-[GEO-TREES Plot Geo-Location Protocol](https://docs.google.com/document/d/1OhKswemZykDQaX7irfUTQI0AuXsUJuYtQf_9SPV3WI0/edit?tab=t.0)
+Protocol and code for geo-locating GEO-TREES plots with GNSS.
 
-`./scripts/` contains various scripts for processing GNSS files.
+- `protocol/`: the GEO-TREES Plot Geo-Location Protocol (`GEO-TREES_Plot_Geo-Location_Protocol.pdf`) and the draw.io sources of its figures (`protocol/drawio/`, exported with `drawio_export.sh`).
+- `geotreesgnss/`: R package that implements the processing steps of the protocol: base-station positions (CSRS-PPP, AUSPOS or a nearby CORS), rover post-processing with RTKLIB, and survey point positions with reliability checks in the GEO-TREES GNSS point format. See `geotreesgnss/README.md`.
 
-`./panama_example/` contains an analysis of test data collected in Panama in 2026.
+Install the package with:
 
-`./drawio/` contains diagrams used in the GEO-TREES Plot Geo-Location Protocol.
+```r
+remotes::install_github("GEO-TREES/GNSS_plot_location", subdir = "geotreesgnss")
+```
 
-`./data/` contains small example datasets.
+## To do
 
-`./pilot_study/` contains scripts for conducting a pilot study to ascertain the minimum viable measurement period length for each survey point, and to check whether the field base-station location is suitable.
-
-
-TODO: 
-
-* [ ] Sam add recommendations from time in the field to Geo-Location Protocol.
-* [ ] Follow up with Alex Mandel about getting RTKlib on NASA MAAP.
-* [ ] Create repeatable code for processing RINEX logs and performing PPP corrections.
-* [ ] Test longer acquisitions (>35 minutes) with Emlid units for rover and field base-station.
-* [ ] Collect more points with handheld GNSS unit at El Charco plot.
-
+- Sam: add recommendations from time in the field to the protocol.
+- Follow up with Alex Mandel about getting RTKLIB on NASA MAAP.
+- Test longer acquisitions (more than 35 minutes) with Emlid units for rover and field base-station.
+- Collect more points with a handheld GNSS unit at the El Charco plot.

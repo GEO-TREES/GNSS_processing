@@ -1,0 +1,81 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.0.4 Chrome/138.0.7204.97 Electron/37.2.1 Safari/537.36" version="28.0.4">
+  <diagram name="Part 1" id="Part_1">
+    <mxGraphModel dx="1678" dy="1004" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" value="Field base-station log&lt;br&gt;(RINEX)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="317" y="20" width="154" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="d_cors" value="CORS within about 50 km&lt;br&gt;with data for the&lt;br&gt;same day(s)?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="234" y="84" width="320" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="p1a" value="Part 1a: process the base against the CORS&lt;br&gt;≤ 10 km: Emlid Studio or cors_static()&lt;br&gt;&amp;gt; 10 km: cors_static() only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="370" y="230" width="292" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d_1a" value="Solution reliable?&lt;br&gt;(pos_base_position():&lt;br&gt;reliable = TRUE)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="383.5" y="341" width="265" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="p1b" value="Part 1b: CSRS-PPP&lt;br&gt;(website or csrs_ppp())" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="286" y="488" width="165" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="d_sig" value="95% sigmas of latitude and&lt;br&gt;longitude &amp;lt; 0.1 m, and&lt;br&gt;difference plots converge?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="129" y="571" width="330" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="more" value="Collect more base-station data&lt;br&gt;(longer log or another day), or move&lt;br&gt;the field base-station to a more open&lt;br&gt;location, then repeat Part 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="20" y="723" width="244" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="d_orb" value="Orbit product&lt;br&gt;final?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="276" y="723" width="163" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="resub" value="Submit again when final orbits&lt;br&gt;available (about 2 weeks)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="241" y="851" width="206" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="base_ok" value="Base position accepted&lt;br&gt;(full precision, with uncertainty).&lt;br&gt;Go to Part 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="500" y="725.5" width="214" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="start" target="d_cors" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="yes" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" parent="1" source="d_cors" target="p1a" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;exitX=0;exitY=1;exitDx=0;exitDy=0;" parent="1" source="d_cors" target="p1b" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p1a" target="d_1a" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_1a" target="p1b" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="yes" style="exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_1a" target="base_ok" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="p1b" target="d_sig" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_sig" target="more" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="yes" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d_sig" target="d_orb" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" parent="1" source="d_orb" target="resub" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="yes" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_orb" target="base_ok" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="resub" target="p1b" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="484" y="874" />
+              <mxPoint x="484" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

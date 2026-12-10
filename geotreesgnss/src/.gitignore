@@ -1,0 +1,5 @@
+*.o
+*.so
+*.dll
+rnx2rtkp
+rnx2rtkp.exe

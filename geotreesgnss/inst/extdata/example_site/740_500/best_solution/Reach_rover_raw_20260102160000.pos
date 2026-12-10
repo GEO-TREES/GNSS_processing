@@ -1,0 +1,11 @@
+% program   : ES 1.12
+% inp file  : Reach_rover_raw_20260102160000.26O
+% inp file  : Reach_rover_raw_20260102160000.26P
+% inp file  : Reach_base_raw_20260101120000.26O
+% obs start : 2026/01/02 16:00:18.2 GPST (week2399 489618.2s)
+% obs end   : 2026/01/02 16:30:16.2 GPST (week2399 491416.2s)
+% ref pos   : 0.500123456 -20.000654321   52.3456
+%
+% (lat/lon/height=WGS84/ellipsoidal,Q=1:fix,2:float,3:sbas,4:dgps,5:single,6:ppp,ns=# of satellites)
+%  GPST                  latitude(deg) longitude(deg)  height(m)   Q  ns   sdn(m)   sde(m)   sdu(m)  sdne(m)  sdeu(m)  sdun(m) age(s)  ratio
+2026/01/02 16:26:28.200    0.505519754  -19.994347503    52.8970   1  10   0.0041   0.0049   0.0103   0.0010   0.0014  -0.0008   0.00    3.9

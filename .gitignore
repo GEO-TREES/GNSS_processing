@@ -1,17 +1,17 @@
 # Ignore directories
+# old/: defunct files kept for reference
 old/
+# protocol/: track the drawio sources and the protocol PDF, not the
+# exported figures or the photos used in the document
+protocol/drawio/*.pdf
+protocol/drawio/*.png
+protocol/img/
 
 # Ignore .ipynb_checkpoints/ directories anywhere in the repo
 **/.ipynb_checkpoints/
 
-# Ignore .drawio output and backup files
-drawio/.*.drawio.bkp
-drawio/*.drawio.bkp
-drawio/*.pdf
-drawio/*.png
-
-# Ignore Quarto outputs
-panama_example/*.html
+# Ignore .drawio backup files
+*.drawio.bkp
 
 # macOS system files
 .DS_Store
