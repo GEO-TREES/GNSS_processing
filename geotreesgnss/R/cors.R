@@ -219,7 +219,7 @@ cors_static <- function(field, cors, cors_position, nav, out_dir = NULL,
 #' epochs over several hours vary with the atmosphere.
 #'
 #' @param pos Path(s) to `.pos` files, one per field base session.
-#' @param reliable_sd_m,reliable_fix_pct Reliability thresholds; see
+#' @param reliable_sd_m Reliability threshold; see
 #'   [pos2loc()].
 #'
 #' @return A data frame, one row per file, with the columns of
@@ -230,14 +230,13 @@ cors_static <- function(field, cors, cors_position, nav, out_dir = NULL,
 #' @seealso [cors_static()]
 #'
 #' @export
-pos_base_position <- function(pos, reliable_sd_m = 0.1, reliable_fix_pct = 25) {
+pos_base_position <- function(pos, reliable_sd_m = 0.1) {
   rows <- lapply(pos, function(f) {
-    res <- pos2loc(f, method = "fixed_median", reliable_sd_m = reliable_sd_m,
-      reliable_fix_pct = reliable_fix_pct)
+    res <- pos2loc(f, method = "fixed_median", reliable_sd_m = reliable_sd_m)
     if (!isTRUE(res$summary$rover_reliable)) {
       # Final epoch of the session
       res <- pos2loc(f, method = "last_q", quality = q_labels,
-        reliable_sd_m = reliable_sd_m, reliable_fix_pct = reliable_fix_pct)
+        reliable_sd_m = reliable_sd_m)
     }
     s <- res$summary
     if (!isTRUE(s$rover_reliable)) {

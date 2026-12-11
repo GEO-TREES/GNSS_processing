@@ -12,7 +12,6 @@
 #   --window <min>     For mean, only average the last <min> minutes.
 #   --settle <min>     Window (minutes) for the settling diagnostic. Default: 10.
 #   --reliable-sd <m>  Largest fixed-epoch SD (m) for a reliable point. Default: 0.05.
-#   --reliable-fix <%> Smallest % of fixed epochs for a reliable point. Default: 25.
 #   --epsg <code>      Force a projected CRS.
 #   --out <file.csv>   Write the summary table to a CSV file.
 #
@@ -22,7 +21,7 @@ args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0 || any(args %in% c("-h", "--help"))) {
   cat("Usage: Rscript pos2loc_cli.R <file.pos> [...] [--method emlid|fixed_median|last_q|stable|mean]",
     "[--quality fix,float,...] [--min-run s] [--window min] [--settle min]",
-    "[--reliable-sd m] [--reliable-fix pct] [--epsg code] [--out file.csv]\n\n",
+    "[--reliable-sd m] [--epsg code] [--out file.csv]\n\n",
     "Reproduces Emlid Studio's best solution exactly with --method emlid,\n",
     "--method last_q --quality fix, or --method stable --min-run 0.\n",
     "See ?geotreesgnss::pos2loc for details.\n")
@@ -30,7 +29,7 @@ if (length(args) == 0 || any(args %in% c("-h", "--help"))) {
 }
 
 flag_vals <- c("--method", "--quality", "--min-run", "--window", "--settle",
-  "--epsg", "--out", "--reliable-sd", "--reliable-fix")
+  "--epsg", "--out", "--reliable-sd")
 get_opt <- function(flag, default = NULL) {
   i <- match(flag, args)
   if (is.na(i)) return(default)
@@ -53,8 +52,7 @@ res <- geotreesgnss::pos2loc(
   window_min = num_opt("--window"),
   settle_min = num_opt("--settle", 10),
   epsg = num_opt("--epsg"),
-  reliable_sd_m = num_opt("--reliable-sd", 0.05),
-  reliable_fix_pct = num_opt("--reliable-fix", 25)
+  reliable_sd_m = num_opt("--reliable-sd", 0.05)
 )
 print(res)
 

@@ -13,8 +13,7 @@ pos2loc(
   settle_min = 10,
   epsg = NULL,
   base_position = NULL,
-  reliable_sd_m = 0.05,
-  reliable_fix_pct = 25
+  reliable_sd_m = 0.05
 )
 }
 \arguments{
@@ -49,9 +48,6 @@ coordinates rounded when typed into Emlid Studio).}
 
 \item{reliable_sd_m}{Largest lateral and vertical standard deviation (m) of
 the fixed epochs for a point to count as reliable.}
-
-\item{reliable_fix_pct}{Smallest percentage of fixed epochs for a point to
-count as reliable.}
 }
 \value{
 An object of class \code{pos2loc}: a list with
@@ -83,9 +79,10 @@ The standard deviations an engine reports for each epoch (\code{sdn}, \code{sde}
 at centimetres even after a false fix. Under forest canopy, false fixes are
 common, and different engines (Emlid Studio, RTKLIB) can then disagree by
 metres. \code{pos2loc()} therefore judges each point by the scatter of its fixed
-epochs, which is a measured precision. A point is reliable if at least
-\code{reliable_fix_pct} \% of epochs are fixed and the fixed epochs' lateral and
-vertical standard deviations are both at most \code{reliable_sd_m}. Columns
+epochs, which is a measured precision. A point is reliable if it has at least
+two fixed epochs and their lateral and vertical standard deviations are
+both at most \code{reliable_sd_m}. The percentage of fixed epochs is not a
+criterion: a short run of consistent fixes is as good as a long one. Columns
 \code{rover_fix_n}, \code{rover_fix_lateral_sd_m}, \code{rover_fix_vertical_sd_m},
 \code{rover_reliable} and \code{rover_reliability} (the reason) report this.
 

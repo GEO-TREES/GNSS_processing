@@ -4,12 +4,12 @@
 \alias{pos_base_position}
 \title{Base-station position from a static solution}
 \usage{
-pos_base_position(pos, reliable_sd_m = 0.1, reliable_fix_pct = 25)
+pos_base_position(pos, reliable_sd_m = 0.1)
 }
 \arguments{
 \item{pos}{Path(s) to \code{.pos} files, one per field base session.}
 
-\item{reliable_sd_m, reliable_fix_pct}{Reliability thresholds; see
+\item{reliable_sd_m}{Reliability threshold; see
 \code{\link[=pos2loc]{pos2loc()}}.}
 }
 \value{

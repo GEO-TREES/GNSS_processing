@@ -129,7 +129,7 @@ test_that("reliability is judged from the scatter of the fixed epochs", {
   expect_false(s$rover_reliable[point_of(f) == "240_0"])
   expect_match(s$rover_reliability[point_of(f) == "240_0"], "no fixed")
   # Loose thresholds make every point with fixes reliable
-  loose <- pos2loc(f, reliable_sd_m = 100, reliable_fix_pct = 0)$summary
+  loose <- pos2loc(f, reliable_sd_m = 100)$summary
   expect_identical(loose$rover_reliable, loose$rover_fix_n > 1)
 })
 

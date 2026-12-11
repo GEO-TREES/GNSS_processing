@@ -26,8 +26,8 @@ Under forest canopy many points have no reliable fixed solution. Their
 reported uncertainty (a few cm) is the processing engine's formal estimate,
 which assumes the fix is right; different engines can put the same point
 metres apart. `pos2loc()` judges reliability from the scatter of the fixed
-epochs instead (by default at least 25% of epochs fixed, with lateral and
-vertical standard deviations of at most 5 cm). See the Reliability section of
+epochs instead (lateral and vertical standard deviations of the fixed epochs
+of at most 5 cm by default). See the Reliability section of
 `?pos2loc`.
 
 When `.pos` files come from Emlid Studio, give `pos2loc()` the corresponding base file, so the output records its source and reference frame and checks it was entered correctly (unrounded):

@@ -87,8 +87,7 @@ offset_scale <- function() {
 #' \describe{
 #'   \item{`plot_quality()`}{Solution type mix (fix / float / single) of each
 #'     point, with the horizontal scatter (standard deviation) of its fixed
-#'     epochs; reliable points (see [pos2loc()]) are in bold. A dashed line
-#'     marks `reliable_fix_pct`.}
+#'     epochs; reliable points (see [pos2loc()]) are in bold.}
 #'   \item{`plot_sessions()`}{Timeline of the rover sessions against the base
 #'     station logs they were processed with, one panel per base log. Rover
 #'     sessions are coloured as reliable, not reliable, or outside the base log
@@ -121,8 +120,6 @@ offset_scale <- function() {
 #' @param label Name of a column of `res$summary` to label points with.
 #' @param order Order of the points in `plot_quality()`: `"input"` (as in
 #'   `res$summary`, top to bottom) or `"fix"` (by percentage fixed).
-#' @param reliable_fix_pct Percentage fixed marked by `plot_quality()`; use
-#'   the value given to [pos2loc()].
 #' @param base Base station log times for `plot_sessions()`: `NULL` (default)
 #'   reads TIME OF FIRST/LAST OBS from the base RINEX file named in each .pos
 #'   header, if it can be found; or a character vector of base RINEX
@@ -265,8 +262,7 @@ plot_track <- function(res, i = 1, radius = NULL, label = NULL) {
 
 #' @rdname gnss_plots
 #' @export
-plot_quality <- function(res, label = NULL, order = c("input", "fix"),
-                         reliable_fix_pct = 25) {
+plot_quality <- function(res, label = NULL, order = c("input", "fix")) {
   order <- match.arg(order)
   s <- res$summary
   lab <- point_labels(res, label)
@@ -289,7 +285,6 @@ plot_quality <- function(res, label = NULL, order = c("input", "fix"),
 
   ggplot(d, aes(x = pct, y = point, fill = type)) +
     geom_col(width = 0.75, colour = "white", linewidth = 0.3) +
-    geom_vline(xintercept = reliable_fix_pct, linetype = 2, colour = "grey30") +
     geom_text(data = txt, inherit.aes = FALSE,
       aes(x = 103, y = point, label = label, fontface = face), hjust = 0, size = 3) +
     scale_fill_manual(values = c(q_colours[c("fix", "float", "single")], other = "grey70"),
@@ -299,8 +294,8 @@ plot_quality <- function(res, label = NULL, order = c("input", "fix"),
     coord_cartesian(clip = "off") +
     labs(x = "Epochs (%)", y = NULL, fill = "Solution type",
       title = "Solution type of all epochs, by point",
-      subtitle = sprintf(paste0("Dashed line: %g%% fixed.\nRight: horizontal scatter (SD) ",
-        "of the fixed epochs; bold = reliable point."), reliable_fix_pct)) +
+      subtitle = paste0("Right: horizontal scatter (SD) of the fixed epochs; ",
+        "bold = reliable point.")) +
     theme_bw() +
     theme(legend.position = "bottom", panel.grid.major.y = element_blank())
 }

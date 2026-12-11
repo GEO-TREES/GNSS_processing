@@ -28,10 +28,9 @@ fix_runs <- function(x) runs_of(x, 1)
 # covering enough of the session? The scatter of the fixed epochs is a measured
 # precision, unlike the filter's own (formal) standard deviations, which stay
 # small even after a false fix.
-reliability <- function(x, sd_max = 0.05, min_fix_pct = 25) {
+reliability <- function(x, sd_max = 0.05) {
   fx <- x[x$Q == 1, , drop = FALSE]
   n <- nrow(fx)
-  pct <- 100 * n / nrow(x)
   sd0 <- function(v) if (length(v) > 1) stats::sd(v) else NA_real_
   sd_e <- sd0(fx$x_utm)
   sd_n <- sd0(fx$y_utm)
@@ -41,7 +40,6 @@ reliability <- function(x, sd_max = 0.05, min_fix_pct = 25) {
   if (n < 2) {
     why <- "no fixed solution"
   } else {
-    if (pct < min_fix_pct) why <- c(why, sprintf("fix %.0f%% < %g%%", pct, min_fix_pct))
     if (sd_lat > sd_max) why <- c(why, sprintf("fixed lateral SD %.3f m > %g m", sd_lat, sd_max))
     if (sd_u > sd_max) why <- c(why, sprintf("fixed vertical SD %.3f m > %g m", sd_u, sd_max))
   }

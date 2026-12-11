@@ -32,9 +32,9 @@ test_that("plot_quality orders points and marks reliable ones", {
   res$summary$point_id <- point_of(f)
   p <- plot_quality(res)
   expect_equal(levels(p$data$point), rev(point_of(f)))
-  p2 <- plot_quality(res, order = "fix", reliable_fix_pct = 50)
+  p2 <- plot_quality(res, order = "fix")
   expect_no_error(ggplot2::ggplot_build(p2))
-  txt <- p$layers[[3]]$data
+  txt <- p$layers[[2]]$data
   expect_equal(txt$face[txt$point == "0_0"], "bold")
   expect_equal(txt$label[txt$point == "240_0"], "no fix")
 })

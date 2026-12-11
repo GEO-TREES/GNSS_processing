@@ -16,12 +16,7 @@ plot_convergence(res, i = 1, label = NULL)
 
 plot_track(res, i = 1, radius = NULL, label = NULL)
 
-plot_quality(
-  res,
-  label = NULL,
-  order = c("input", "fix"),
-  reliable_fix_pct = 25
-)
+plot_quality(res, label = NULL, order = c("input", "fix"))
 
 plot_diagnostics(res, label = NULL)
 
@@ -47,9 +42,6 @@ caption says how many.}
 
 \item{order}{Order of the points in \code{plot_quality()}: \code{"input"} (as in
 \code{res$summary}, top to bottom) or \code{"fix"} (by percentage fixed).}
-
-\item{reliable_fix_pct}{Percentage fixed marked by \code{plot_quality()}; use
-the value given to \code{\link[=pos2loc]{pos2loc()}}.}
 
 \item{base}{Base station log times for \code{plot_sessions()}: \code{NULL} (default)
 reads TIME OF FIRST/LAST OBS from the base RINEX file named in each .pos
@@ -90,8 +82,7 @@ For all points:
 \describe{
 \item{\code{plot_quality()}}{Solution type mix (fix / float / single) of each
 point, with the horizontal scatter (standard deviation) of its fixed
-epochs; reliable points (see \code{\link[=pos2loc]{pos2loc()}}) are in bold. A dashed line
-marks \code{reliable_fix_pct}.}
+epochs; reliable points (see \code{\link[=pos2loc]{pos2loc()}}) are in bold.}
 \item{\code{plot_sessions()}}{Timeline of the rover sessions against the base
 station logs they were processed with, one panel per base log. Rover
 sessions are coloured as reliable, not reliable, or outside the base log
