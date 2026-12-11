@@ -96,6 +96,15 @@ offset_scale <- function() {
 #'   \item{`plot_diagnostics()`}{Final fixed run length, time from the last fix
 #'     to the end of the session, and settling, per point. Short fixes and
 #'     unsettled solutions stand out.}
+#'   \item{`plot_grid_fit()`}{The plot's local grid (`x_rel_m`, `y_rel_m`,
+#'     which must be filled in) fitted to the reported positions by rotation
+#'     and translation only (a Procrustes fit, as
+#'     `BIOMASS::plotPolygonFit(method = "procrustes")`), drawn in grid
+#'     coordinates. An arrow runs from each nominal stake to where the GNSS
+#'     position places it; its label is the misfit (m). Misfits of a few metres
+#'     are invisible on a large plot, so `exaggerate = TRUE` lengthens the
+#'     arrows by a stated factor. Points in `exclude` are drawn but not
+#'     fitted. The misfits are in `$data$misfit_m` of the returned plot.}
 #'   \item{`plot_site()`}{Map of the reported positions and the base station,
 #'     coloured by solution status.}
 #'   \item{`plot_compare()`}{Horizontal and vertical difference between two
@@ -120,6 +129,11 @@ offset_scale <- function() {
 #'   observation files or CSRS-PPP .sum files (matched to `base_id` by file
 #'   name); or a data frame with columns `base_id`, `start` and `end`
 #'   (POSIXct).
+#' @param exaggerate For `plot_grid_fit()`: lengthen the misfit arrows by a
+#'   round factor (given in the subtitle) so the largest is about 8% of the
+#'   plot's longer side? If `FALSE`, arrows are drawn at true scale.
+#' @param exclude For `plot_grid_fit()`: labels of points to draw but leave
+#'   out of the fit, e.g. points with no post-processed solution.
 #' @param tz Time zone for the time axis of `plot_sessions()`, e.g.
 #'   `"Etc/GMT-10"` for UTC+10 (note the reversed sign of `Etc/GMT` names).
 #' @param radius Half-width (m) of the area plotted around the reported
@@ -142,6 +156,12 @@ offset_scale <- function() {
 #' plot_convergence(res, 1)
 #' plot_track(res, 1)
 #' plot_site(res)
+#'
+#' # Fill in the grid position of each point before plot_grid_fit()
+#' res$summary$point_id <- basename(dirname(dirname(res$summary$file)))
+#' res$summary$x_rel_m <- as.numeric(sub("_.*", "", res$summary$point_id))
+#' res$summary$y_rel_m <- as.numeric(sub(".*_", "", res$summary$point_id))
+#' plot_grid_fit(res, exaggerate = TRUE)
 #' plot_compare(res, pos2loc(files, method = "stable"))
 #'
 #' @name gnss_plots
@@ -486,4 +506,78 @@ base_logs <- function(base, s) {
   })
   out <- do.call(rbind, c(list(empty), out))
   out[!duplicated(out$base_id), , drop = FALSE]
+}
+
+#' @rdname gnss_plots
+#' @export
+plot_grid_fit <- function(res, exaggerate = FALSE, exclude = NULL, label = NULL) {
+  stopifnot(is.logical(exaggerate), length(exaggerate) == 1, !is.na(exaggerate))
+  s <- res$summary
+  d <- data.frame(point = point_labels(res, label), x = s$x_rel_m, y = s$y_rel_m,
+    E = s$rover_easting_utm_m, N = s$rover_northing_utm_m,
+    reliable = s$rover_reliable %in% TRUE)
+  d <- d[stats::complete.cases(d[, c("x", "y", "E", "N")]), , drop = FALSE]
+  d$fitted <- !d$point %in% exclude
+  if (sum(d$fitted) < 3) {
+    stop("plot_grid_fit() needs at least 3 points with x_rel_m and y_rel_m filled ",
+      "in res$summary (and not in `exclude`)")
+  }
+
+  # Procrustes fit (rotation and translation, no scaling) of the grid to the
+  # GNSS positions, as BIOMASS:::procrust()
+  f <- d[d$fitted, ]
+  X <- cbind(f$E, f$N)
+  Y <- cbind(f$x, f$y)
+  xm <- colMeans(X)
+  ym <- colMeans(Y)
+  sv <- svd(crossprod(sweep(X, 2, xm), sweep(Y, 2, ym)))
+  A <- sv$v %*% t(sv$u)
+  b <- xm - ym %*% A
+  # GNSS positions in grid coordinates (A is orthogonal: its inverse is t(A))
+  g <- sweep(cbind(d$E, d$N), 2, b) %*% t(A)
+  d$dx <- g[, 1] - d$x
+  d$dy <- g[, 2] - d$y
+  d$misfit_m <- sqrt(d$dx^2 + d$dy^2)
+
+  span <- max(diff(range(d$x)), diff(range(d$y)))
+  k <- 1
+  if (exaggerate && max(d$misfit_m) > 0) {
+    raw <- 0.08 * span / max(d$misfit_m)
+    nice <- c(1, 2, 5, 10)
+    k <- max(1, nice[findInterval(raw / 10^floor(log10(raw)), nice)] * 10^floor(log10(raw)))
+  }
+  d$xend <- d$x + k * d$dx
+  d$yend <- d$y + k * d$dy
+  d$status <- factor(ifelse(!d$fitted, "Not fitted", ifelse(d$reliable, "Reliable",
+    "Not reliable")), levels = c("Reliable", "Not reliable", "Not fitted"))
+  rms <- sqrt(mean(d$misfit_m[d$fitted]^2))
+
+  # Grid lines through the nominal positions
+  xs <- sort(unique(d$x))
+  ys <- sort(unique(d$y))
+  grid <- rbind(
+    data.frame(x = xs, xend = xs, y = min(ys), yend = max(ys)),
+    data.frame(x = min(xs), xend = max(xs), y = ys, yend = ys))
+  cols <- c("Reliable" = q_colours[["fix"]], "Not reliable" = q_colours[["float"]],
+    "Not fitted" = "grey50")
+
+  ggplot(d) +
+    geom_segment(data = grid, aes(x = x, y = y, xend = xend, yend = yend),
+      colour = "grey80") +
+    geom_segment(aes(x = x, y = y, xend = xend, yend = yend, colour = status),
+      linewidth = 0.8, arrow = arrow(length = unit(2, "mm"), type = "closed")) +
+    geom_point(aes(x = x, y = y), shape = 21, fill = "white", size = 2) +
+    geom_text(aes(x = xend, y = yend, label = sprintf("%s\n%.1f m", point, misfit_m),
+      vjust = ifelse(dy >= 0, -0.3, 1.3)), size = 2.8, lineheight = 0.9) +
+    scale_colour_manual(values = cols, drop = TRUE) +
+    scale_x_continuous(expand = expansion(mult = 0.12)) +
+    scale_y_continuous(expand = expansion(mult = 0.15)) +
+    coord_equal() +
+    labs(x = "Grid x (m)", y = "Grid y (m)", colour = NULL,
+      title = "Misfit between the GNSS positions and the plot grid",
+      subtitle = sprintf(paste0("Rotation and translation fitted to %d points; misfit RMS %.2f m, ",
+        "max %.2f m.\nArrows: nominal stake to GNSS position, %s."), sum(d$fitted), rms,
+        max(d$misfit_m[d$fitted]), if (k > 1) sprintf("lengthened %gx", k) else "true scale")) +
+    theme_bw() +
+    theme(legend.position = "bottom", panel.grid = element_blank())
 }

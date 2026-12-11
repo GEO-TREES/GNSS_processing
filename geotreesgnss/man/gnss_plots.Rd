@@ -9,6 +9,7 @@
 \alias{plot_site}
 \alias{plot_compare}
 \alias{plot_sessions}
+\alias{plot_grid_fit}
 \title{Diagnostic plots of pos2loc() results}
 \usage{
 plot_convergence(res, i = 1, label = NULL)
@@ -29,6 +30,8 @@ plot_site(res, label = NULL)
 plot_compare(res_a, res_b, label = NULL)
 
 plot_sessions(res, base = NULL, tz = "UTC", label = NULL)
+
+plot_grid_fit(res, exaggerate = FALSE, exclude = NULL, label = NULL)
 }
 \arguments{
 \item{res, res_a, res_b}{Results of \code{\link[=pos2loc]{pos2loc()}}.}
@@ -57,6 +60,13 @@ name); or a data frame with columns \code{base_id}, \code{start} and \code{end}
 
 \item{tz}{Time zone for the time axis of \code{plot_sessions()}, e.g.
 \code{"Etc/GMT-10"} for UTC+10 (note the reversed sign of \code{Etc/GMT} names).}
+
+\item{exaggerate}{For \code{plot_grid_fit()}: lengthen the misfit arrows by a
+round factor (given in the subtitle) so the largest is about 8\% of the
+plot's longer side? If \code{FALSE}, arrows are drawn at true scale.}
+
+\item{exclude}{For \code{plot_grid_fit()}: labels of points to draw but leave
+out of the fit, e.g. points with no post-processed solution.}
 }
 \value{
 A ggplot object.
@@ -89,6 +99,15 @@ sessions are coloured as reliable, not reliable, or outside the base log
 \item{\code{plot_diagnostics()}}{Final fixed run length, time from the last fix
 to the end of the session, and settling, per point. Short fixes and
 unsettled solutions stand out.}
+\item{\code{plot_grid_fit()}}{The plot's local grid (\code{x_rel_m}, \code{y_rel_m},
+which must be filled in) fitted to the reported positions by rotation
+and translation only (a Procrustes fit, as
+\code{BIOMASS::plotPolygonFit(method = "procrustes")}), drawn in grid
+coordinates. An arrow runs from each nominal stake to where the GNSS
+position places it; its label is the misfit (m). Misfits of a few metres
+are invisible on a large plot, so \code{exaggerate = TRUE} lengthens the
+arrows by a stated factor. Points in \code{exclude} are drawn but not
+fitted. The misfits are in \verb{$data$misfit_m} of the returned plot.}
 \item{\code{plot_site()}}{Map of the reported positions and the base station,
 coloured by solution status.}
 \item{\code{plot_compare()}}{Horizontal and vertical difference between two
@@ -113,6 +132,12 @@ plot_diagnostics(res)
 plot_convergence(res, 1)
 plot_track(res, 1)
 plot_site(res)
+
+# Fill in the grid position of each point before plot_grid_fit()
+res$summary$point_id <- basename(dirname(dirname(res$summary$file)))
+res$summary$x_rel_m <- as.numeric(sub("_.*", "", res$summary$point_id))
+res$summary$y_rel_m <- as.numeric(sub(".*_", "", res$summary$point_id))
+plot_grid_fit(res, exaggerate = TRUE)
 plot_compare(res, pos2loc(files, method = "stable"))
 
 }

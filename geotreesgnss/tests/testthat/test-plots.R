@@ -75,3 +75,37 @@ test_that("plot_sessions reads base times from CSRS-PPP .sum files", {
   expect_s3_class(b$start, "POSIXct")
   expect_true(b$end > b$start)
 })
+
+test_that("plot_grid_fit recovers a rotated, shifted grid and reports misfits", {
+  f <- example_files()
+  res <- pos2loc(f)
+  res$summary$point_id <- point_of(f)
+  expect_error(plot_grid_fit(res), "x_rel_m and y_rel_m")
+  # Synthetic grid: rotate by 30 degrees, shift, and move one point by 3 m
+  g <- data.frame(x = c(0, 100, 100, 0, 50), y = c(0, 0, 50, 50, 25))
+  th <- pi / 6
+  E <- 500000 + cos(th) * g$x - sin(th) * g$y
+  N <- 100000 + sin(th) * g$x + cos(th) * g$y
+  E[5] <- E[5] + 3
+  s <- res$summary[rep(1, 5), ]
+  s$point_id <- paste(g$x, g$y, sep = "_")
+  s$x_rel_m <- g$x
+  s$y_rel_m <- g$y
+  s$rover_easting_utm_m <- E
+  s$rover_northing_utm_m <- N
+  r <- res
+  r$summary <- s
+  p <- plot_grid_fit(r, exclude = "50_25")
+  expect_no_error(ggplot2::ggplot_build(p))
+  expect_equal(p$data$misfit_m[1:4], rep(0, 4), tolerance = 1e-6)
+  expect_equal(p$data$misfit_m[5], 3, tolerance = 1e-6)
+  expect_equal(as.character(p$data$status[5]), "Not fitted")
+  expect_match(p$labels$subtitle, "true scale")
+  # Exaggerated arrows keep the misfits but lengthen the arrows
+  p2 <- plot_grid_fit(r, exaggerate = TRUE, exclude = "50_25")
+  k <- (p2$data$xend[5] - p2$data$x[5]) / p2$data$dx[5]
+  expect_gt(k, 1)
+  expect_match(p2$labels$subtitle, sprintf("lengthened %gx", k))
+  expect_equal(p2$data$misfit_m, p$data$misfit_m)
+  expect_error(plot_grid_fit(r, exaggerate = NA))
+})
