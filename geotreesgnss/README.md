@@ -2,7 +2,7 @@
 
 R package for processing GNSS data for GEO-TREES plot geo-location.
 
-- `pos2loc()`: one position per Emlid Studio (or RTKLIB) static "all solutions" `.pos` file, in the GEO-TREES GNSS point format, with diagnostics of solution quality. Flags each point as reliable or not from the scatter of its fixed epochs (`rover_reliable`). The default `method = "auto"` uses the median of the fixed epochs for reliable points and the final epoch otherwise; `method = "emlid"` reproduces Emlid Studio's "best solution" exactly.
+- `pos2loc()`: one position per Emlid Studio (or RTKLIB) static "all solutions" `.pos` file, in the GEO-TREES GNSS point format, with diagnostics of solution quality. Flags each point as reliable or not from the scatter of its fixed epochs (`rover_reliable`). The default `method = "emlid"` reproduces Emlid Studio's "best solution" exactly; `method = "fixed_median"` and others are alternatives (see `?pos2loc`).
 - `plot_convergence()`, `plot_track()`, `plot_quality()`, `plot_diagnostics()`, `plot_sessions()`, `plot_grid_fit()`, `plot_site()`, `plot_compare()`: diagnostic plots of `pos2loc()` results.
 - `read_csrs_sum()`, `read_auspos_snx()`: base-station coordinates from CSRS-PPP and AUSPOS results, in UTM with east/north/up uncertainties, plus the orbit product (final/rapid/ultra-rapid), vertical datum and geoid model CSRS-PPP used.
 - `add_egm2008()` (optional): orthometric heights above the EGM2008 geoid for base stations outside Canada, where CSRS-PPP gives none. Needs PROJ's `us_nga_egm08_25.tif` grid ([download](https://cdn.proj.org/us_nga_egm08_25.tif)).

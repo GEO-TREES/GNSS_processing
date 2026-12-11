@@ -25,8 +25,8 @@ base position for \code{\link[=rtk_static]{rtk_static()}} and \code{\link[=pos2l
 \code{\link[=read_csrs_sum]{read_csrs_sum()}}.
 }
 \details{
-The position is chosen as by \code{\link[=pos2loc]{pos2loc()}} with \code{method = "auto"}: the median
-of the fixed epochs if the solution is reliable, otherwise the final
+The position is the median of the fixed epochs (\code{\link[=pos2loc]{pos2loc()}} with
+\code{method = "fixed_median"}) if the solution is reliable, otherwise the final
 epoch, with a warning. The uncertainties are the standard deviations of the
 fixed epochs (reliable solutions) or the formal ones. For a base station a
 looser \code{reliable_sd_m} than for rover points is reasonable, as fixed

@@ -211,8 +211,8 @@ cors_static <- function(field, cors, cors_position, nav, out_dir = NULL,
 #' base position for [rtk_static()] and [pos2loc()], in the same form as
 #' [read_csrs_sum()].
 #'
-#' The position is chosen as by [pos2loc()] with `method = "auto"`: the median
-#' of the fixed epochs if the solution is reliable, otherwise the final
+#' The position is the median of the fixed epochs ([pos2loc()] with
+#' `method = "fixed_median"`) if the solution is reliable, otherwise the final
 #' epoch, with a warning. The uncertainties are the standard deviations of the
 #' fixed epochs (reliable solutions) or the formal ones. For a base station a
 #' looser `reliable_sd_m` than for rover points is reasonable, as fixed
@@ -232,8 +232,13 @@ cors_static <- function(field, cors, cors_position, nav, out_dir = NULL,
 #' @export
 pos_base_position <- function(pos, reliable_sd_m = 0.1, reliable_fix_pct = 25) {
   rows <- lapply(pos, function(f) {
-    res <- pos2loc(f, method = "auto", reliable_sd_m = reliable_sd_m,
+    res <- pos2loc(f, method = "fixed_median", reliable_sd_m = reliable_sd_m,
       reliable_fix_pct = reliable_fix_pct)
+    if (!isTRUE(res$summary$rover_reliable)) {
+      # Final epoch of the session
+      res <- pos2loc(f, method = "last_q", quality = q_labels,
+        reliable_sd_m = reliable_sd_m, reliable_fix_pct = reliable_fix_pct)
+    }
     s <- res$summary
     if (!isTRUE(s$rover_reliable)) {
       warning(basename(f), ": no reliable fixed solution (", s$rover_reliability,

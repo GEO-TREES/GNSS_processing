@@ -67,16 +67,10 @@ select_epochs1 <- function(x, method, quality, min_run_s, window_min, rel) {
     if (length(i)) max(i) else integer(0)
   }
 
-  if (method == "fixed_median" || method == "auto") {
+  if (method == "fixed_median") {
     if (is.null(rel)) rel <- reliability(x)
-    if (method == "auto" && !rel$reliable) {
-      return(list(idx = length(q),
-        method = paste0("auto (unreliable: final epoch, ", q_labels[q[length(q)]], ")")))
-    }
     if (rel$n >= 1) {
-      return(list(idx = which(q == 1), median = TRUE,
-        method = if (method == "auto") "auto (reliable: median of fixed epochs)"
-          else "fixed_median"))
+      return(list(idx = which(q == 1), median = TRUE, method = "fixed_median"))
     }
     qb <- best_q(q)
     return(list(idx = last_of(qb),

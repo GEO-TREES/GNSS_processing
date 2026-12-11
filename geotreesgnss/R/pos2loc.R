@@ -175,14 +175,13 @@ summarise_pos <- function(x, epsg, header, pos_file, method, quality,
 #'
 #' @section Methods:
 #' \describe{
-#'   \item{`"auto"`}{The default. For reliable points (see Reliability), the
-#'     median of the fixed epochs, with their standard deviations as the
-#'     uncertainty (`rover_*_rms_m`). For other points, the final epoch of the
-#'     session, flagged as unreliable.}
+#'   \item{`"emlid"`}{The default. Last epoch of the best solution quality
+#'     present (fix, else float, else single). Reproduces Emlid Studio's best
+#'     solution, so positions match those of the Emlid Studio route. At
+#'     unreliable points it is usually the final epoch of the session.}
 #'   \item{`"fixed_median"`}{Median of the fixed epochs, with their standard
-#'     deviations as the uncertainty, whether or not the point is reliable.}
-#'   \item{`"emlid"`}{Last epoch of the best solution quality present (fix,
-#'     else float, else single). Reproduces Emlid Studio's best solution.}
+#'     deviations as the uncertainty (`rover_*_rms_m`). Suits reliable points
+#'     (see Reliability), where it averages out the scatter of the fixes.}
 #'   \item{`"last_q"`}{Last epoch whose quality is in `quality`.}
 #'   \item{`"stable"`}{Last epoch of the final continuous run, lasting at least
 #'     `min_run_s` seconds, of the best type in `quality` that has such a run.
@@ -222,7 +221,7 @@ summarise_pos <- function(x, epsg, header, pos_file, method, quality,
 #' extension) and `file`.
 #'
 #' @param paths Character vector of all-solutions `.pos` files.
-#' @param method `"auto"`, `"fixed_median"`, `"emlid"`, `"last_q"`,
+#' @param method `"emlid"` (default), `"fixed_median"`, `"last_q"`,
 #'   `"stable"` or `"mean"`; see Methods.
 #' @param quality Solution types used by `"last_q"`, `"stable"` and `"mean"`;
 #'   any of `"fix"`, `"float"`, `"sbas"`, `"dgps"`, `"single"`, `"ppp"`.
@@ -268,8 +267,8 @@ summarise_pos <- function(x, epsg, header, pos_file, method, quality,
 #' res
 #' res$summary[, c("file_id", "rover_reliable", "rover_reliability")]
 #'
-#' # Emlid Studio's best solution
-#' pos2loc(files, method = "emlid")
+#' # Median of the fixed epochs
+#' pos2loc(files, method = "fixed_median")
 #'
 #' # Last fix (or float) held for at least 2 minutes
 #' pos2loc(files, method = "stable", min_run_s = 120)
@@ -279,7 +278,7 @@ summarise_pos <- function(x, epsg, header, pos_file, method, quality,
 #'
 #' @export
 pos2loc <- function(paths,
-                    method = c("auto", "fixed_median", "emlid", "last_q",
+                    method = c("emlid", "fixed_median", "last_q",
                       "stable", "mean"),
                     quality = c("fix", "float"),
                     min_run_s = 120,

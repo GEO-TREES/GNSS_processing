@@ -133,24 +133,24 @@ test_that("reliability is judged from the scatter of the fixed epochs", {
   expect_identical(loose$rover_reliable, loose$rover_fix_n > 1)
 })
 
-test_that("auto uses the fixed median for reliable points, else the final epoch", {
+test_that("the default method is emlid, and \"auto\" is no longer accepted", {
   f <- example_files()
-  res <- pos2loc(f, reliable_sd_m = 100, reliable_fix_pct = 0)
+  expect_identical(pos2loc(f)$summary, pos2loc(f, method = "emlid")$summary)
+  expect_true(all(pos2loc(f)$summary$position_method == "emlid"))
+  expect_error(pos2loc(f, method = "auto"), "should be one of")
+})
+
+test_that("fixed_median uses the median and SD of the fixed epochs", {
+  f <- example_files()
+  res <- pos2loc(f, method = "fixed_median")
   s <- res$summary
-  for (k in seq_len(nrow(s))) {
+  for (k in which(s$rover_fix_n > 0)) {
     x <- res$epochs[res$epochs$file_id == s$file_id[k], ]
-    if (s$rover_reliable[k]) {
-      expect_match(s$position_method[k], "median of fixed")
-      expect_equal(s$rover_ellipse_height_m[k], stats::median(x$height.m.[x$Q == 1]))
-      expect_equal(s$rover_elevation_rms_m[k], s$rover_fix_vertical_sd_m[k])
-      expect_true(all(x$selected == (x$Q == 1)))
-    } else {
-      expect_match(s$position_method[k], "unreliable: final epoch")
-      expect_equal(which(x$selected), nrow(x))
-    }
+    expect_identical(s$position_method[k], "fixed_median")
+    expect_equal(s$rover_ellipse_height_m[k], stats::median(x$height.m.[x$Q == 1]))
+    expect_equal(s$rover_elevation_rms_m[k], s$rover_fix_vertical_sd_m[k])
+    expect_true(all(x$selected == (x$Q == 1)))
   }
-  strict <- pos2loc(f, reliable_sd_m = 1e-6)$summary
-  expect_true(all(grepl("unreliable", strict$position_method)))
 })
 
 test_that("fixed_median falls back without fixes", {

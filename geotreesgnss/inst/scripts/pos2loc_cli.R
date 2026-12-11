@@ -5,7 +5,7 @@
 #   Rscript pos2loc_cli.R <file.pos> [more .pos files ...] [options]
 #
 # Options:
-#   --method <m>       auto (default), fixed_median, emlid, last_q, stable or mean.
+#   --method <m>       emlid (default), fixed_median, last_q, stable or mean.
 #   --quality <list>   Comma-separated solution types for last_q, stable and
 #                      mean, from fix,float,sbas,dgps,single,ppp. Default: fix,float.
 #   --min-run <s>      Minimum continuous run (seconds) for stable. Default: 120.
@@ -20,7 +20,7 @@
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0 || any(args %in% c("-h", "--help"))) {
-  cat("Usage: Rscript pos2loc_cli.R <file.pos> [...] [--method auto|fixed_median|emlid|last_q|stable|mean]",
+  cat("Usage: Rscript pos2loc_cli.R <file.pos> [...] [--method emlid|fixed_median|last_q|stable|mean]",
     "[--quality fix,float,...] [--min-run s] [--window min] [--settle min]",
     "[--reliable-sd m] [--reliable-fix pct] [--epsg code] [--out file.csv]\n\n",
     "Reproduces Emlid Studio's best solution exactly with --method emlid,\n",
@@ -47,7 +47,7 @@ paths <- if (length(drop)) args[-drop] else args
 
 res <- geotreesgnss::pos2loc(
   paths,
-  method = get_opt("--method", "auto"),
+  method = get_opt("--method", "emlid"),
   quality = strsplit(get_opt("--quality", "fix,float"), ",")[[1]],
   min_run_s = num_opt("--min-run", 120),
   window_min = num_opt("--window"),

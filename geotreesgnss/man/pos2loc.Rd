@@ -6,7 +6,7 @@
 \usage{
 pos2loc(
   paths,
-  method = c("auto", "fixed_median", "emlid", "last_q", "stable", "mean"),
+  method = c("emlid", "fixed_median", "last_q", "stable", "mean"),
   quality = c("fix", "float"),
   min_run_s = 120,
   window_min = NULL,
@@ -20,7 +20,7 @@ pos2loc(
 \arguments{
 \item{paths}{Character vector of all-solutions \code{.pos} files.}
 
-\item{method}{\code{"auto"}, \code{"fixed_median"}, \code{"emlid"}, \code{"last_q"},
+\item{method}{\code{"emlid"} (default), \code{"fixed_median"}, \code{"last_q"},
 \code{"stable"} or \code{"mean"}; see Methods.}
 
 \item{quality}{Solution types used by \code{"last_q"}, \code{"stable"} and \code{"mean"};
@@ -100,14 +100,13 @@ when fitting the plot polygon.
 \section{Methods}{
 
 \describe{
-\item{\code{"auto"}}{The default. For reliable points (see Reliability), the
-median of the fixed epochs, with their standard deviations as the
-uncertainty (\verb{rover_*_rms_m}). For other points, the final epoch of the
-session, flagged as unreliable.}
+\item{\code{"emlid"}}{The default. Last epoch of the best solution quality
+present (fix, else float, else single). Reproduces Emlid Studio's best
+solution, so positions match those of the Emlid Studio route. At
+unreliable points it is usually the final epoch of the session.}
 \item{\code{"fixed_median"}}{Median of the fixed epochs, with their standard
-deviations as the uncertainty, whether or not the point is reliable.}
-\item{\code{"emlid"}}{Last epoch of the best solution quality present (fix,
-else float, else single). Reproduces Emlid Studio's best solution.}
+deviations as the uncertainty (\verb{rover_*_rms_m}). Suits reliable points
+(see Reliability), where it averages out the scatter of the fixes.}
 \item{\code{"last_q"}}{Last epoch whose quality is in \code{quality}.}
 \item{\code{"stable"}}{Last epoch of the final continuous run, lasting at least
 \code{min_run_s} seconds, of the best type in \code{quality} that has such a run.
@@ -160,8 +159,8 @@ res <- pos2loc(files)
 res
 res$summary[, c("file_id", "rover_reliable", "rover_reliability")]
 
-# Emlid Studio's best solution
-pos2loc(files, method = "emlid")
+# Median of the fixed epochs
+pos2loc(files, method = "fixed_median")
 
 # Last fix (or float) held for at least 2 minutes
 pos2loc(files, method = "stable", min_run_s = 120)
