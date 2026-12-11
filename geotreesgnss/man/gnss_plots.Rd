@@ -8,19 +8,27 @@
 \alias{plot_diagnostics}
 \alias{plot_site}
 \alias{plot_compare}
+\alias{plot_sessions}
 \title{Diagnostic plots of pos2loc() results}
 \usage{
 plot_convergence(res, i = 1, label = NULL)
 
 plot_track(res, i = 1, radius = NULL, label = NULL)
 
-plot_quality(res, label = NULL)
+plot_quality(
+  res,
+  label = NULL,
+  order = c("input", "fix"),
+  reliable_fix_pct = 25
+)
 
 plot_diagnostics(res, label = NULL)
 
 plot_site(res, label = NULL)
 
 plot_compare(res_a, res_b, label = NULL)
+
+plot_sessions(res, base = NULL, tz = "UTC", label = NULL)
 }
 \arguments{
 \item{res, res_a, res_b}{Results of \code{\link[=pos2loc]{pos2loc()}}.}
@@ -33,6 +41,22 @@ plot_compare(res_a, res_b, label = NULL)
 position by \code{plot_track()}. Default: enough to show most epochs of the
 last 10 minutes, at least 5 cm. Epochs beyond it are not drawn; the
 caption says how many.}
+
+\item{order}{Order of the points in \code{plot_quality()}: \code{"input"} (as in
+\code{res$summary}, top to bottom) or \code{"fix"} (by percentage fixed).}
+
+\item{reliable_fix_pct}{Percentage fixed marked by \code{plot_quality()}; use
+the value given to \code{\link[=pos2loc]{pos2loc()}}.}
+
+\item{base}{Base station log times for \code{plot_sessions()}: \code{NULL} (default)
+reads TIME OF FIRST/LAST OBS from the base RINEX file named in each .pos
+header, if it can be found; or a character vector of base RINEX
+observation files or CSRS-PPP .sum files (matched to \code{base_id} by file
+name); or a data frame with columns \code{base_id}, \code{start} and \code{end}
+(POSIXct).}
+
+\item{tz}{Time zone for the time axis of \code{plot_sessions()}, e.g.
+\code{"Etc/GMT-10"} for UTC+10 (note the reversed sign of \code{Etc/GMT} names).}
 }
 \value{
 A ggplot object.
@@ -55,7 +79,13 @@ the float solution.}
 For all points:
 \describe{
 \item{\code{plot_quality()}}{Solution type mix (fix / float / single) of each
-point, with the reported status.}
+point, with the horizontal scatter (standard deviation) of its fixed
+epochs; reliable points (see \code{\link[=pos2loc]{pos2loc()}}) are in bold. A dashed line
+marks \code{reliable_fix_pct}.}
+\item{\code{plot_sessions()}}{Timeline of the rover sessions against the base
+station logs they were processed with, one panel per base log. Rover
+sessions are coloured as reliable, not reliable, or outside the base log
+(which cannot be post-processed against it).}
 \item{\code{plot_diagnostics()}}{Final fixed run length, time from the last fix
 to the end of the session, and settling, per point. Short fixes and
 unsettled solutions stand out.}
@@ -77,6 +107,8 @@ files <- files[grepl("all_solutions", files)]
 res <- pos2loc(files)
 
 plot_quality(res)
+plot_quality(res, order = "fix")
+plot_sessions(res)
 plot_diagnostics(res)
 plot_convergence(res, 1)
 plot_track(res, 1)

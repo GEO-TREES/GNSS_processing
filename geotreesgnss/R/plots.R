@@ -86,7 +86,13 @@ offset_scale <- function() {
 #' For all points:
 #' \describe{
 #'   \item{`plot_quality()`}{Solution type mix (fix / float / single) of each
-#'     point, with the reported status.}
+#'     point, with the horizontal scatter (standard deviation) of its fixed
+#'     epochs; reliable points (see [pos2loc()]) are in bold. A dashed line
+#'     marks `reliable_fix_pct`.}
+#'   \item{`plot_sessions()`}{Timeline of the rover sessions against the base
+#'     station logs they were processed with, one panel per base log. Rover
+#'     sessions are coloured as reliable, not reliable, or outside the base log
+#'     (which cannot be post-processed against it).}
 #'   \item{`plot_diagnostics()`}{Final fixed run length, time from the last fix
 #'     to the end of the session, and settling, per point. Short fixes and
 #'     unsettled solutions stand out.}
@@ -104,6 +110,18 @@ offset_scale <- function() {
 #' @param res,res_a,res_b Results of [pos2loc()].
 #' @param i Row number or `file_id` of the point in `res$summary`.
 #' @param label Name of a column of `res$summary` to label points with.
+#' @param order Order of the points in `plot_quality()`: `"input"` (as in
+#'   `res$summary`, top to bottom) or `"fix"` (by percentage fixed).
+#' @param reliable_fix_pct Percentage fixed marked by `plot_quality()`; use
+#'   the value given to [pos2loc()].
+#' @param base Base station log times for `plot_sessions()`: `NULL` (default)
+#'   reads TIME OF FIRST/LAST OBS from the base RINEX file named in each .pos
+#'   header, if it can be found; or a character vector of base RINEX
+#'   observation files or CSRS-PPP .sum files (matched to `base_id` by file
+#'   name); or a data frame with columns `base_id`, `start` and `end`
+#'   (POSIXct).
+#' @param tz Time zone for the time axis of `plot_sessions()`, e.g.
+#'   `"Etc/GMT-10"` for UTC+10 (note the reversed sign of `Etc/GMT` names).
 #' @param radius Half-width (m) of the area plotted around the reported
 #'   position by `plot_track()`. Default: enough to show most epochs of the
 #'   last 10 minutes, at least 5 cm. Epochs beyond it are not drawn; the
@@ -118,6 +136,8 @@ offset_scale <- function() {
 #' res <- pos2loc(files)
 #'
 #' plot_quality(res)
+#' plot_quality(res, order = "fix")
+#' plot_sessions(res)
 #' plot_diagnostics(res)
 #' plot_convergence(res, 1)
 #' plot_track(res, 1)
@@ -225,10 +245,13 @@ plot_track <- function(res, i = 1, radius = NULL, label = NULL) {
 
 #' @rdname gnss_plots
 #' @export
-plot_quality <- function(res, label = NULL) {
+plot_quality <- function(res, label = NULL, order = c("input", "fix"),
+                         reliable_fix_pct = 25) {
+  order <- match.arg(order)
   s <- res$summary
   lab <- point_labels(res, label)
-  lab <- factor(lab, levels = lab[order(s$rover_fix_pct, s$rover_float_pct)])
+  lev <- if (order == "fix") lab[order(s$rover_fix_pct, s$rover_float_pct)] else rev(lab)
+  lab <- factor(lab, levels = unique(lev))
   d <- rbind(
     data.frame(point = lab, type = "fix", pct = s$rover_fix_pct),
     data.frame(point = lab, type = "float", pct = s$rover_float_pct),
@@ -238,18 +261,26 @@ plot_quality <- function(res, label = NULL) {
   d$type <- factor(d$type, levels = rev(c("fix", "float", "single", "other")))
   d <- d[d$pct > 0, ]
 
+  # Measured precision of the fixed epochs, bold where the point is reliable
+  sd_txt <- ifelse(is.na(s$rover_fix_lateral_sd_m), "no fix",
+    sprintf("%.2f m", s$rover_fix_lateral_sd_m))
+  txt <- data.frame(point = lab, label = sd_txt,
+    face = ifelse(s$rover_reliable %in% TRUE, "bold", "plain"))
+
   ggplot(d, aes(x = pct, y = point, fill = type)) +
-    geom_col(width = 0.8) +
-    geom_text(data = data.frame(point = lab, status = s$rover_solution_status),
-      inherit.aes = FALSE, aes(x = 101, y = point, label = status),
-      hjust = 0, size = 3) +
+    geom_col(width = 0.75, colour = "white", linewidth = 0.3) +
+    geom_vline(xintercept = reliable_fix_pct, linetype = 2, colour = "grey30") +
+    geom_text(data = txt, inherit.aes = FALSE,
+      aes(x = 103, y = point, label = label, fontface = face), hjust = 0, size = 3) +
     scale_fill_manual(values = c(q_colours[c("fix", "float", "single")], other = "grey70"),
       breaks = c("fix", "float", "single", "other")) +
-    scale_x_continuous(limits = c(0, 135), breaks = seq(0, 100, 25),
+    scale_x_continuous(limits = c(0, 122), breaks = seq(0, 100, 25),
       expand = expansion(mult = c(0, 0))) +
+    coord_cartesian(clip = "off") +
     labs(x = "Epochs (%)", y = NULL, fill = "Solution type",
       title = "Solution type of all epochs, by point",
-      subtitle = "Text: solution status of the reported position") +
+      subtitle = sprintf(paste0("Dashed line: %g%% fixed.\nRight: horizontal scatter (SD) ",
+        "of the fixed epochs; bold = reliable point."), reliable_fix_pct)) +
     theme_bw() +
     theme(legend.position = "bottom", panel.grid.major.y = element_blank())
 }
@@ -358,4 +389,101 @@ plot_compare <- function(res_a, res_b, label = NULL) {
       title = sprintf("Difference between methods: %s vs %s", name(a), name(b))) +
     theme_bw() +
     theme(panel.grid.minor = element_blank())
+}
+
+#' @rdname gnss_plots
+#' @export
+plot_sessions <- function(res, base = NULL, tz = "UTC", label = NULL) {
+  s <- res$summary
+  rv <- data.frame(
+    point = point_labels(res, label),
+    base_id = ifelse(is.na(s$base_id), "No base", s$base_id),
+    start = as.POSIXct(s$rover_start_time, tz = "UTC"),
+    end = as.POSIXct(s$rover_end_time, tz = "UTC"),
+    reliable = s$rover_reliable %in% TRUE)
+
+  bl <- base_logs(base, s)
+  bl <- bl[bl$base_id %in% rv$base_id & !is.na(bl$start) & !is.na(bl$end), , drop = FALSE]
+  i <- match(rv$base_id, bl$base_id)
+  inside <- !is.na(i) & rv$start >= bl$start[i] & rv$end <= bl$end[i]
+  outside <- !is.na(i) & (rv$start >= bl$end[i] | rv$end <= bl$start[i])
+  rv$status <- ifelse(outside, "Outside base log",
+    ifelse(!is.na(i) & !inside, "Partly outside base log",
+      ifelse(rv$reliable, "Reliable", "Not reliable")))
+  rv$status <- factor(rv$status, levels = c("Reliable", "Not reliable",
+    "Partly outside base log", "Outside base log"))
+
+  # One row per rover session within each base log, in time order
+  rv <- rv[order(rv$base_id, rv$start), ]
+  rv$row <- stats::ave(as.numeric(rv$start), rv$base_id, FUN = seq_along)
+  rv$panel <- rv$base_id
+  bl$panel <- bl$base_id
+  local <- function(t) as.POSIXct(format(t, tz = tz, usetz = FALSE), tz = "UTC")
+
+  cols <- c("Reliable" = q_colours[["fix"]], "Not reliable" = q_colours[["float"]],
+    "Partly outside base log" = q_colours[["single"]], "Outside base log" = "grey50")
+  p <- ggplot()
+  if (nrow(bl)) {
+    p <- p +
+      geom_rect(data = bl, aes(xmin = local(start), xmax = local(end), ymin = 0.15,
+        ymax = 0.85), fill = "grey20") +
+      geom_text(data = bl, aes(x = local(start), y = 0.5), label = "Base log",
+        colour = "white", hjust = -0.1, size = 3)
+  }
+  missing <- setdiff(unique(rv$base_id), bl$base_id)
+  p +
+    geom_rect(data = rv, aes(xmin = local(start), xmax = local(end), ymin = row + 0.25,
+      ymax = row + 0.75, fill = status)) +
+    geom_text(data = rv, aes(x = local(end), y = row + 0.5, label = point),
+      hjust = -0.1, size = 3) +
+    facet_wrap(~panel, ncol = 1, scales = "free") +
+    scale_fill_manual(values = cols, drop = TRUE) +
+    scale_x_datetime(expand = expansion(mult = c(0.02, 0.1))) +
+    scale_y_continuous(breaks = NULL) +
+    labs(x = sprintf("Time (%s)", tz), y = NULL, fill = NULL,
+      title = "Rover sessions against the base station logs",
+      subtitle = "A rover session outside its base log cannot be post-processed against it",
+      caption = if (length(missing)) paste("Base log times unknown for:",
+        paste(missing, collapse = ", ")) else NULL) +
+    theme_bw() +
+    theme(legend.position = "bottom", panel.grid.minor = element_blank(),
+      strip.text = element_text(hjust = 0))
+}
+
+# Base station log start and end times, one row per base_id
+base_logs <- function(base, s) {
+  empty <- data.frame(base_id = character(0), start = as.POSIXct(character(0), tz = "UTC"),
+    end = as.POSIXct(character(0), tz = "UTC"))
+  if (is.data.frame(base)) {
+    if (!all(c("base_id", "start", "end") %in% names(base))) {
+      stop("`base` data frame needs columns base_id, start and end")
+    }
+    return(data.frame(base_id = as.character(base$base_id),
+      start = as.POSIXct(base$start, tz = "UTC"), end = as.POSIXct(base$end, tz = "UTC")))
+  }
+  stem <- function(f) tools::file_path_sans_ext(sub("(\\.gz)?$", "", basename(f)))
+  if (is.character(base)) {
+    out <- lapply(base, function(f) {
+      if (grepl("\\.sum$", f, ignore.case = TRUE)) {
+        x <- read_csrs_sum(f)
+        data.frame(base_id = stem(f), start = x$start_time, end = x$end_time)
+      } else {
+        h <- read_rinex_header(f)
+        data.frame(base_id = stem(f), start = h$first_obs, end = h$last_obs)
+      }
+    })
+    return(do.call(rbind, c(list(empty), out)))
+  }
+  if (!is.null(base)) stop("`base` must be NULL, file paths or a data frame")
+  # Base RINEX named in each .pos header
+  out <- lapply(unique(s$file), function(f) {
+    lines <- readLines(f, n = 100, warn = FALSE)
+    hdr <- parse_pos_header(lines[startsWith(lines, "%")], "GPST")
+    obs <- hdr$inp_files[is_obs_file(hdr$inp_files)]
+    if (length(obs) < 2) return(NULL)
+    h <- read_rinex_header(find_input(obs[2], f))
+    data.frame(base_id = stem(obs[2]), start = h$first_obs, end = h$last_obs)
+  })
+  out <- do.call(rbind, c(list(empty), out))
+  out[!duplicated(out$base_id), , drop = FALSE]
 }

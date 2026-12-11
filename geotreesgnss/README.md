@@ -3,7 +3,7 @@
 R package for processing GNSS data for GEO-TREES plot geo-location.
 
 - `pos2loc()`: one position per Emlid Studio (or RTKLIB) static "all solutions" `.pos` file, in the GEO-TREES GNSS point format, with diagnostics of solution quality. Flags each point as reliable or not from the scatter of its fixed epochs (`rover_reliable`). The default `method = "auto"` uses the median of the fixed epochs for reliable points and the final epoch otherwise; `method = "emlid"` reproduces Emlid Studio's "best solution" exactly.
-- `plot_convergence()`, `plot_track()`, `plot_quality()`, `plot_diagnostics()`, `plot_site()`, `plot_compare()`: diagnostic plots of `pos2loc()` results.
+- `plot_convergence()`, `plot_track()`, `plot_quality()`, `plot_diagnostics()`, `plot_sessions()`, `plot_site()`, `plot_compare()`: diagnostic plots of `pos2loc()` results.
 - `read_csrs_sum()`, `read_auspos_snx()`: base-station coordinates from CSRS-PPP and AUSPOS results, in UTM with east/north/up uncertainties, plus the orbit product (final/rapid/ultra-rapid), vertical datum and geoid model CSRS-PPP used.
 - `add_egm2008()` (optional): orthometric heights above the EGM2008 geoid for base stations outside Canada, where CSRS-PPP gives none. Needs PROJ's `us_nga_egm08_25.tif` grid ([download](https://cdn.proj.org/us_nga_egm08_25.tif)).
 - `csrs_ppp()`: submit base-station RINEX files to NRCan CSRS-PPP (static, ITRF) directly from R, and read the results.
@@ -82,6 +82,7 @@ res                                # compact summary, with reliability
 res$summary[, c("file_id", "rover_reliable", "rover_reliability")]
 pos2loc(files, method = "emlid")   # identical to Emlid Studio's best solution
 plot_quality(res)                  # which points need attention?
+plot_sessions(res, base = "base.sum")  # did every rover session fall inside a base log?
 plot_convergence(res, 2)           # how did point 2's solution converge?
 
 # Last fix (or float) held for at least 2 minutes
