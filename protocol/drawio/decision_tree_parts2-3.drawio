@@ -19,16 +19,16 @@
         <mxCell id="cluster_3" value="Part 3: position and uncertainty &lt;br&gt;of each survey point" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=14;fontFamily=Helvetica;container=1;collapsible=0;" parent="1" vertex="1">
           <mxGeometry x="128" y="350" width="586" height="735" as="geometry" />
         </mxCell>
-        <mxCell id="d_rel" value="≥ 25% of epochs fixed, AND&lt;br&gt;SD of fixed epochs ≤ 5 cm&lt;br&gt;(lateral and vertical)?&lt;br&gt;(pos2loc(): rover_reliable)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+        <mxCell id="d_rel" value="≥ 2 fixed epochs, AND&lt;br&gt;SD of fixed epochs ≤ 5 cm&lt;br&gt;(lateral and vertical)?&lt;br&gt;(pos2loc(): rover_reliable)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
           <mxGeometry x="70" y="37" width="345" height="125" as="geometry" />
         </mxCell>
-        <mxCell id="rel" value="Reliable point&lt;br&gt;Position: pos2loc(), median of fixed epochs&lt;br&gt;Uncertainty: SD of fixed epochs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+        <mxCell id="rel" value="Reliable point&lt;br&gt;Position: pos2loc(), Emlid best solution&lt;br&gt;(last fixed epoch)&lt;br&gt;Uncertainty: SD of fixed epochs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
           <mxGeometry x="22" y="323" width="269" height="75" as="geometry" />
         </mxCell>
-        <mxCell id="unrel" value="Unreliable point&lt;br&gt;Position: pos2loc(), final epoch&lt;br&gt;(or &quot;stable&quot;, &quot;mean&quot;)&lt;br&gt;No trustworthy uncertainty: flag as unreliable" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+        <mxCell id="unrel" value="Unreliable point&lt;br&gt;Position: pos2loc(), Emlid best solution&lt;br&gt;(last epoch of best quality present)&lt;br&gt;No trustworthy uncertainty" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
           <mxGeometry x="306" y="323" width="270" height="75" as="geometry" />
         </mxCell>
-        <mxCell id="l0" value="Record position, uncertainty and reliability&lt;br&gt;in the L0 data (Section 9).&lt;br&gt;Keep unreliable points, but flag them" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+        <mxCell id="l0" value="Record position, uncertainty and reliability&lt;br&gt;columns in the L0 data (Section 9).&lt;br&gt;Keep all points: unreliable ones are flagged" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
           <mxGeometry x="62" y="435" width="274" height="60" as="geometry" />
         </mxCell>
         <mxCell id="d_enough" value="Enough reliable points&lt;br&gt;to fit plot polygon?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
