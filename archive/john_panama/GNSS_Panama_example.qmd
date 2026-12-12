@@ -52,8 +52,9 @@ log files to generate a 35 minute log for each survey point.
 In addition, we have data from 2022 (?) collected by Pablo with a Trimble R8 GNSS unit.
 
 ```{r}
-# Define input data directory
-indir <- "../../../panama_sam_data"
+# Define input data directory: the Panama site data, kept outside the
+# repository (rover/ and results/other_instruments/)
+indir <- "../../../sites/Panama"
 ```
 
 ```{r}
@@ -62,8 +63,14 @@ utm <- 32617
 
 # List Emlid Reach RS2 and RS4 outputs from Emlid Studio. 
 # POS files contain solutions for survey points after PPK correction
-pos <- list.files(path = indir, pattern = "*.pos$", full.names = TRUE, recursive = TRUE)
-pos <- pos[str_which(pos, "_events", negate = TRUE)]
+# Use only Emlid Studio outputs: skip event files, RTKLIB re-processing
+# (rtklib/), outputs made with superseded BCI coordinates (old_BCI_coords/),
+# early tests, and session folders not named plot_point_duration_model
+pos <- list.files(path = file.path(indir, "rover"), pattern = "\\.pos$",
+  full.names = TRUE, recursive = TRUE)
+pos <- pos[!str_detect(pos, "_events\\.pos$|/rtklib/|/old_BCI_coords/|/old_tests_")]
+session_dir <- vapply(str_split(pos, "/"), function(p) p[length(p) - 2], character(1))
+pos <- pos[lengths(str_split(session_dir, "_")) == 4]
 
 # For each POS file, read and format data
 emlid <- bind_rows(lapply(pos, function(x) {
@@ -116,7 +123,7 @@ emlid <- bind_rows(lapply(pos, function(x) {
 
 ```{r}
 # Read 2022 waypoints from Trimble R8
-trimble_r8 <- read.csv(file.path(indir, "Trimble_R8/Coordenadas_CTFS_Trimble_R8_20015.csv")) %>%
+trimble_r8 <- read.csv(file.path(indir, "results/other_instruments/Trimble_R8/Coordenadas_CTFS_Trimble_R8_20015.csv")) %>%
   dplyr::select(-starts_with("X"), -Elevacion) %>% 
   drop_na(Latitude, Longitude) %>% 
   st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) %>% 
@@ -144,7 +151,7 @@ trimble_r8 <- read.csv(file.path(indir, "Trimble_R8/Coordenadas_CTFS_Trimble_R8_
   
 # Read 2026 waypoints from Garmin GPSMap 64 handheld unit
 garmin_gpsmap64 <- suppressWarnings(
-  st_read(file.path(indir, "Garmin/Waypoints_25-MAR-26.gpx"), quiet = TRUE)) %>% 
+  st_read(file.path(indir, "results/other_instruments/Garmin/Waypoints_25-MAR-26.gpx"), quiet = TRUE)) %>% 
   mutate(
     date = 2026, 
     rover_model = "Garmin GPSMap64",
@@ -561,12 +568,12 @@ gigante_s <- emlid %>%
     rover_model == "RS4",
     QQ == "float") %>%
   group_by(point_id, duration, correction) %>%
-  summarise() %>% 
+  summarise(.groups = "drop_last") %>% 
   st_centroid()
   
 gigante_poly <- gigante_s %>%
   group_by(duration, correction) %>%
-  summarise() %>% 
+  summarise(.groups = "drop_last") %>% 
   st_convex_hull()
 
 ```
