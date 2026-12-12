@@ -1,0 +1,515 @@
+---
+title: "GNSS_Panama_example"
+author: "Samuel Grubinger, John Godlee, & Fernando Aurauz"
+format: 
+  html:
+    embed-resources: true
+    toc: true
+    toc-location: left
+    toc-title: "Contents"
+    number-sections: true
+    code-fold: "show"
+    df-print: "paged"
+    page-layout: full
+---
+
+## Data
+
+Load in the processed Emlid solutions data collected by Sam and Fernando at El Charco and Gigante, and handheld data from Pablo (2022?) and polygons from the STRI GIS portal for comparison.
+
+At El Charco, we collected 5 min, 10 min, and 20 min logs at each point with each Emlid (RS2 and RS4). Sam also combined these RINEX files to generate a 35 min log for each point.
+
+```{r}
+#| echo: false
+
+# install.packages("ggExtra")
+
+library(tidyverse)
+library(sf)
+library(ggExtra)
+library(lubridate)
+
+# load the STRI GIS portal Gigante ferilization plot polygon
+gigante_poly = st_read("./data_Panama/Gigante_Fertilization_Plot_2490064958657872616.gpkg")
+
+# read the handheld waypoints from the Garmin
+coordenadas = read.csv("./data_Panama/Garmin/Coordenadas_CTFS_Trimble_R8_20015.csv") %>%
+  drop_na(Latitude) %>% 
+  select(where(~ !any(is.na(.)))) %>% 
+  st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) %>% 
+  # st_transform(crs = 32617) %>% 
+  mutate(date = 2022)
+  
+# read the handheld waypoints from the Garmin
+handheld = suppressWarnings(st_read("./data_Panama/Garmin/Waypoints_25-MAR-26.gpx"))
+
+# list all the PPK outputs within the file structure
+ppk = list.files(path = "./data_Panama", pattern = "*.pos$", full.names = TRUE, recursive = TRUE)
+# only .pos, not _events.pos
+ppk = ppk[str_which(ppk, "_events", negate = TRUE)]
+
+solutions = ppk %>% 
+  lapply(function(x) {
+    
+    # extract indentifying information from the pathnames
+    correction = str_split(x, "_")[[1]] %>% tail(1) %>% str_remove(".pos")
+    name = str_split(x, "/")[[1]] %>% tail(3) %>% head(1)
+    name_split = name %>% str_split("_") %>% unlist()
+    
+    # get the number of rows in the file with a comment, %
+    n = x %>%  read_lines() %>% str_which(pattern = "^%") %>% max()
+
+    # read the file starting at the first commented line, the header
+    t = read.table(x, skip = n - 1, sep = "", header = TRUE, check.names = FALSE) %>% 
+      dplyr::rename("Date" = "%") %>% 
+      dplyr::mutate(plot_id = name_split[1],
+                    point_id = name_split[2],
+                    duration = name_split[3],
+                    reach = name_split[4],
+                    correction = correction)
+    
+    }) %>% 
+  bind_rows()
+
+# Write files
+write.csv(solutions, "./solutions_Panama_example.csv", row.names = FALSE)
+
+```
+
+```{r}
+#| echo: false
+
+# define some color schemes
+
+colors_QQ = scale_color_manual(values = c("float" = "goldenrod2",
+                                            "fix" = "forestgreen",
+                                            "single" = "red3"))
+
+fill_QQ = scale_fill_manual(values = c("float" = "goldenrod2",
+                                            "fix" = "forestgreen",
+                                            "single" = "red3"))
+
+fill_reach = scale_fill_manual(values = c("rs2" = "steelblue3",
+                                            "rs4" = "indianred"))
+
+colors_reach = scale_color_manual(values = c("rs2" = "steelblue3",
+                                            "rs4" = "indianred"))
+
+# colors_duration = scale_color_manual(values = c("05min" = "wheat",
+#                                             "10min" = "mediumpurple2",
+#                                             "20min" = "royalblue3"))
+```
+
+## RS2 vs. RS4 (solutions)
+
+The uncertainties produced for the RS4 are consistently lower for the RS4 than the RS2. However, these values are in the range of a few centimeters for both instruments and are not very meaningful; they likely don't capture the largest source of error, which is atmospheric.
+
+```{r fig.height=10,fig.width=10}
+#| echo: false
+
+
+# solutions_filtered = solutions %>% 
+#   filter()
+
+# solutions %>% 
+#   group_by(plot_id, point_id, duration, reach) %>% 
+#   dplyr::mutate(x = mean(`latitude(deg)`),
+#                    y = mean(`longitude(deg)`),
+#                    z = mean(`height(m)`),
+#                    x_sd = mean())
+
+solutions %>%
+  filter(plot_id == "ElCharco") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2)) %>% 
+  ggplot(aes(x = reach, y = sd_xy, fill = reach)) +
+  geom_boxplot() +
+  theme_bw() +
+  fill_reach +
+  facet_grid(QQ ~ duration,
+             scales = "free")
+
+```
+
+The RS4 generates many more solutions for a given time logging, and a higher proportion of fix solutions.
+
+```{r fig.height=10,fig.width=10}
+#| echo: false
+
+
+solutions %>%
+  filter(plot_id == "ElCharco") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2)) %>% 
+  ggplot(aes(x = point_id, fill = QQ)) +
+  geom_bar() +
+  theme_bw() +
+  fill_QQ +
+  facet_grid(reach ~ duration,
+             scales = "free_x")
+```
+
+Interestingly, the RS2 records a higher number of satellites for its solutions, but higher uncertainties for a given number of satellites.
+
+```{r fig.height=10,fig.width=10}
+#| echo: false
+
+
+solutions %>%
+  filter(plot_id == "ElCharco") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2)) %>% 
+  ggplot(aes(x = ns, y = sd_xy, color = QQ)) +
+  geom_point() +
+  theme_bw() +
+  colors_QQ +
+  facet_grid(reach ~ duration,
+             scales = "free_x")
+
+```
+
+## Geolocation of solutions
+
+There is considerable variation in the spatial distribution of solutions by log duration, and it varies from point to point. No clear pattern in RS2 vs. RS4 here.
+
+```{r fig.height=12,fig.width=8}
+#| echo: false
+
+
+s = solutions %>%
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617)
+  
+coords = st_coordinates(s)
+  
+s2 = bind_cols(s, coords) %>% 
+  st_drop_geometry() %>% 
+  filter(duration == "35min") %>% 
+  group_by(point_id) %>% 
+  summarize(X_centroid = mean(X),
+            Y_centroid = mean(Y))
+
+
+s3 = s %>% 
+  bind_cols(coords) %>% 
+  left_join(s2) %>% 
+  mutate(X_dif = X_centroid - X,
+         Y_dif = Y_centroid - Y,
+         XY_dif = sqrt(X_dif^2 + Y_dif^2))
+
+s3_duration = s3 %>% 
+  st_drop_geometry() %>% 
+  group_by(point_id, plot_id, duration, reach, QQ) %>% 
+  summarize(X_dif = mean(X_dif),
+            Y_dif = mean(Y_dif))
+
+s3 %>% 
+  filter(plot_id == "ElCharco" & point_id == "05-01") %>%
+  # filter(QQ == "fix") %>%
+  ggplot(aes(color = QQ)) +
+  geom_sf(size = .5) +
+  coord_sf(datum = st_crs(s)) +
+  theme_bw() +
+  colors_QQ +
+  theme(axis.text.x = element_text(angle = 90)) +
+  facet_grid(duration ~ reach)
+
+```
+
+
+```{r fig.height=6,fig.width=12}
+#| echo: false
+
+
+s3 %>%
+  filter(plot_id == "ElCharco") %>% 
+  ggplot(aes(x = point_id, y = XY_dif, fill = reach)) +
+  geom_boxplot() +
+  # geom_point(aes(color = reach)) +
+  theme_bw() +
+  fill_reach +
+  colors_reach +
+  labs(y = "Euclidean distance to centroid of 35 min log") +
+  facet_grid(. ~ QQ,
+             scales = "free_x")
+```
+
+
+```{r fig.height=6,fig.width=12}
+#| echo: false
+
+
+s3 %>%
+  filter(plot_id == "ElCharco") %>% 
+  ggplot(aes(x = X_dif, y = Y_dif, color = QQ)) +
+  geom_point(size = .5) +
+  annotate(geom = "point", x = 0, y = 0, color = "black", size = 3, shape = 10) +
+  # geom_point(aes(color = reach)) +
+  theme_bw() +
+  fill_reach +
+  colors_QQ +
+  labs(y = "Y distance to centroid of 35 min log",
+       x = "X distance to centroid of 35 min log") +
+  facet_grid(reach ~ duration)
+```
+Across the different log durations and between the RS2 and RS4, averaged solutions were still mostly within ~5 m of each other.
+
+```{r fig.height=6,fig.width=12}
+#| echo: false
+
+
+s3_duration %>%
+  filter(plot_id == "ElCharco" & QQ != "single") %>% 
+  ggplot(aes(x = X_dif, y = Y_dif, color = QQ)) +
+  geom_point(size = 2) +
+  annotate(geom = "point", x = 0, y = 0, color = "black", size = 3, shape = 10) +
+  # geom_point(aes(color = reach)) +
+  theme_bw() +
+  fill_reach +
+  colors_QQ +
+  labs(y = "Y distance to centroid of 35 min log",
+       x = "X distance to centroid of 35 min log") +
+  facet_grid(reach ~ duration)
+```
+
+
+```{r fig.height=8,fig.width=8}
+#| echo: false
+
+
+
+# Look at the spread of each point relative to the "true" location (the centroid of the 35 min log)
+
+# average fix and float solutions to a centroid
+s = solutions %>%
+  filter(plot_id == "ElCharco" & duration == "35min") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>% 
+  distinct(plot_id, QQ, point_id, duration, reach, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid()
+
+```
+
+
+The RS2 and RS4 gave us similar results taken on the same day. There are large discrepcenies with handheld points.
+
+```{r fig.height=8,fig.width=8}
+#| echo: false
+
+
+
+# average fix and float solutions to a centroid
+s = solutions %>%
+  filter(plot_id == "ElCharco" & duration == "35min") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>% 
+  distinct(plot_id, QQ, point_id, duration, reach, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid()
+
+
+s_poly = s %>% 
+  filter(QQ != "single") %>%  
+  group_by(plot_id, duration, reach) %>% 
+  arrange(point_id) %>% 
+  summarize(geometry = st_union(geometry)) %>% 
+  st_convex_hull() %>%
+  st_cast("POLYGON")
+
+
+garmin_points= handheld %>%
+  # mutate(date = as_date(time),
+  #        date = as.numeric(date)) %>% 
+  mutate(date = 2026,
+         Parcela = "PCharco") %>% 
+  bind_rows(coordenadas) %>% 
+  mutate(handheld = factor(date))
+
+
+garmin_poly = garmin_points %>% 
+  group_by(date, Parcela) %>% 
+  summarize(geometry = st_union(geometry)) %>% 
+  # st_convex_hull() %>% 
+  st_cast("POLYGON")
+
+s_poly %>% 
+  # filter(QQ == "float" 
+  #        # & duration == "35min"
+  #        ) %>% 
+  ggplot(aes(color = reach)) +
+  geom_sf(size = 1, fill = NA) +
+  geom_sf(data = s, size = 1, fill = NA) +
+  # geom_sf(data = handheld, color = "black", shape = 21) +
+  geom_sf(data = filter(garmin_points, Parcela == "PCharco"), 
+          color = "black", 
+          fill = NA, 
+          size = 2,
+          aes(shape = handheld)) +
+  scale_shape_manual(values = c(21, 23)) +
+  # geom_sf(data = filter(garmin_poly, Parcela == "PCharco"),
+  #         fill = NA, 
+  #         size = 1,
+  #         alpha = .1,
+  #         color = "black",
+  #         aes(linetype = date)) +
+  coord_sf(datum = st_crs(s)) +
+  theme_bw() +
+
+  colors_reach +
+  theme(axis.text.x = element_text(angle = 90)) 
+
+```
+
+## BCI base vs. local base
+
+Performing PPK to the BCI permanent base vs. a local base log corrected to the BCI permanent base gives different results. We don't quite know why they are so different.
+
+```{r}
+#| echo: false
+
+
+s = solutions %>%
+  filter(plot_id == "Gigante" & point_id == "000-440") %>%
+  # filter(plot_id == "Enders" & point_id == "000-200") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>%
+  mutate(sd_xy = sqrt((`sdn(m)`^2 + `sde(m)`^2) / 2)) %>% 
+  # convert back to non-sf object
+  mutate(lon = st_coordinates(.)[,1],
+         lat = st_coordinates(.)[,2]) %>%
+  st_drop_geometry()
+
+
+(p = s %>% 
+  # filter(QQ == "float") %>%
+  ggplot(aes(x = lon, y = lat, color = QQ)) +
+  geom_point(size = .4) +
+  theme_bw() +
+  colors_QQ +
+  theme(axis.text.x = element_text(angle = 90)) +
+  facet_grid(correction ~ .))
+
+# # add marginal histograms
+# ggExtra::ggMarginal(p, type = "histogram")
+
+```
+
+The difference between base corrections results in slightly different polygons; some points are different by a few meters.
+
+```{r fig.height=8,fig.width=8}
+#| echo: false
+
+
+s = solutions %>%
+  filter(plot_id == "Enders") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>% 
+  distinct(plot_id, QQ, point_id, duration, reach, correction, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, correction, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid() %>% 
+  filter(reach == "rs4")
+
+s_poly = s %>% 
+  filter(QQ != "single") %>%  
+  group_by(plot_id, duration, reach, correction, QQ) %>% 
+  arrange(point_id) %>% 
+  summarize(geometry = st_union(geometry)) %>% 
+  st_convex_hull() %>%
+  st_cast("POLYGON")
+
+
+s_poly %>% 
+  filter(QQ == "float"
+  #        # & duration == "35min"
+         ) %>%
+  ggplot(aes(color = correction)) +
+  geom_sf(size = .5, fill = NA) +
+  geom_sf(data = s %>% filter(QQ != "single"), size = 1, fill = NA) +
+  # geom_sf(data = gigante_poly, color = "black", fill = NA) +
+  # geom_sf(data = filter(garmin_points, Parcela == "PCharco"), 
+  #         color = "black", 
+  #         fill = NA, 
+  #         size = 2,
+  #         aes(shape = handheld)) +
+  scale_shape_manual(values = c(21, 23)) +
+  # geom_sf(data = filter(garmin_poly, Parcela == "PCharco"),
+  #         fill = NA, 
+  #         size = 1,
+  #         alpha = .1,
+  #         color = "black",
+  #         aes(linetype = date)) +
+  coord_sf(datum = st_crs(s)) +
+  theme_bw() +
+  # colors_QQ +
+  theme(axis.text.x = element_text(angle = 90)) 
+```
+
+The Gigante plot is rotated compared to the idealized rectangular plot on the STRI portal.
+
+```{r fig.height=10,fig.width=8}
+#| echo: false
+
+
+s = solutions %>%
+  filter(plot_id == "Gigante") %>% 
+  mutate(duration = dplyr::case_match(duration, "5min" ~ "05min", .default = duration),
+         QQ = dplyr::case_match(Q, 1 ~ "fix", 2 ~ "float", 5 ~ "single", .default = duration)) %>% 
+  st_as_sf(coords = c("longitude(deg)", "latitude(deg)"), crs = 4326) %>% 
+  st_transform(crs = 32617) %>% 
+  distinct(plot_id, QQ, point_id, duration, reach, correction, geometry) %>% 
+  group_by(plot_id, QQ, point_id, duration, correction, reach) %>% 
+  summarize(geometry = st_union(geometry)) %>%
+  st_centroid() %>% 
+  filter(reach == "rs4")
+
+s_poly = s %>% 
+  filter(QQ != "single") %>%  
+  group_by(plot_id, duration, reach, correction, QQ) %>% 
+  arrange(point_id) %>% 
+  summarize(geometry = st_union(geometry)) %>% 
+  st_convex_hull() %>%
+  st_cast("POLYGON")
+
+
+s_poly %>% 
+  filter(QQ == "float"
+  #        # & duration == "35min"
+         ) %>%
+  ggplot(aes(color = correction)) +
+  geom_sf(size = .5, fill = NA) +
+  geom_sf(data = s %>% filter(QQ != "single"), size = 1, fill = NA) +
+  geom_sf(data = gigante_poly, color = "black", fill = NA) +
+  # geom_sf(data = filter(garmin_points, Parcela == "PCharco"), 
+  #         color = "black", 
+  #         fill = NA, 
+  #         size = 2,
+  #         aes(shape = handheld)) +
+  scale_shape_manual(values = c(21, 23)) +
+  # geom_sf(data = filter(garmin_poly, Parcela == "PCharco"),
+  #         fill = NA, 
+  #         size = 1,
+  #         alpha = .1,
+  #         color = "black",
+  #         aes(linetype = date)) +
+  coord_sf(datum = st_crs(s)) +
+  theme_bw() +
+  # colors_QQ +
+  theme(axis.text.x = element_text(angle = 90)) 
+```
