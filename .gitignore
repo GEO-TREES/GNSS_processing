@@ -57,3 +57,6 @@ Icon?
 .Rproj.user/
 Rplots.pdf
 
+
+# Large output of the archived Panama analysis, kept on Google Drive only
+archive/sam_panama/solutions_Panama_example.csv
