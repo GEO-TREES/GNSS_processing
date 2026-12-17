@@ -1,0 +1,22 @@
+# Builds RTKLIB-EX's rnx2rtkp as a stand-alone program (not an R shared
+# library); install.libs.R copies it to the package's bin/ folder.
+# Compile options follow RTKLIB-EX's CMake build.
+
+RTKLIB_OBJ = rtklib/ephemeris.o rtklib/geoid.o rtklib/ionex.o rtklib/lambda.o rtklib/options.o rtklib/pntpos.o rtklib/postpos.o rtklib/ppp.o rtklib/ppp_ar.o rtklib/preceph.o rtklib/rinex.o rtklib/rnx2rtkp.o rtklib/rtcm.o rtklib/rtcm2.o rtklib/rtcm3.o rtklib/rtcm3e.o rtklib/rtkcmn.o rtklib/rtkpos.o rtklib/sbas.o rtklib/sofa.o rtklib/solution.o rtklib/tides.o rtklib/trace.o 
+
+PKG_CPPFLAGS = -Irtklib -DENAGLO -DENAQZS -DENACMP -DENAGAL -DENAIRN \
+  -DNFREQ=3 -DNEXOBS=3 -DTRACE -DSVR_REUSEADDR -DWIN32
+
+RNX2RTKP_EXT = .exe
+
+.PHONY: all clean
+
+all: rnx2rtkp$(RNX2RTKP_EXT)
+
+rnx2rtkp$(RNX2RTKP_EXT): $(RTKLIB_OBJ)
+	$(CC) $(ALL_CFLAGS) $(LDFLAGS) -o $@ $(RTKLIB_OBJ) $(RTKLIB_LIBS)
+
+RTKLIB_LIBS = -lws2_32 -lwsock32 -lwinmm
+
+clean:
+	rm -f $(RTKLIB_OBJ) rnx2rtkp rnx2rtkp.exe

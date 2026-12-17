@@ -1,0 +1,62 @@
+# Ignore directories
+# old/: defunct files kept for reference
+old/
+# protocol/: track the drawio sources and the protocol PDF, not the
+# exported figures or the photos used in the document
+protocol/drawio/*.pdf
+protocol/drawio/*.png
+protocol/img/
+
+# Ignore .ipynb_checkpoints/ directories anywhere in the repo
+**/.ipynb_checkpoints/
+
+# Ignore .drawio backup files
+*.drawio.bkp
+
+# macOS system files
+.DS_Store
+.LSOverride
+
+# Thumbnails
+._*
+
+# Spotlight
+.Spotlight-V100
+
+# Trash
+.Trashes
+
+# macOS system logs
+*.swp
+
+# macOS resource forks
+*.fseventsd
+.fseventsd
+
+# macOS metadata
+*.DocumentRevisions-V100
+.DocumentRevisions-V100
+.TemporaryItems
+.apdisk
+.VolumeIcon.icns
+
+# macOS disk image files
+*.dmg
+
+# iCloud files
+*.icloud
+
+# Finder settings
+Icon?
+
+# R temporary files
+*.Rhistory
+*.Rapp.history
+*.RData
+*.Ruserdata
+.Rproj.user/
+Rplots.pdf
+
+
+# Large output of the archived Panama analysis, kept on Google Drive only
+archive/sam_panama/solutions_Panama_example.csv

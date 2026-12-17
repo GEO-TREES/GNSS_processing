@@ -1,29 +1,16 @@
-This space contains test data / examples from a few plots in Panama, illustratory figures for the GEO-TREES GNSS protocol document, and code for procesing Emlid Reach data into corrected coordinates. 
+# GNSS_plot_location
 
-https://docs.google.com/document/d/1OhKswemZykDQaX7irfUTQI0AuXsUJuYtQf_9SPV3WI0/edit?tab=t.0
+Protocol and code for geo-locating GEO-TREES plots with GNSS.
 
-TO DO:
+- `protocol/`: the GEO-TREES Plot Geo-Location Protocol (`GEO-TREES_Plot_Geo-Location_Protocol.pdf`) and the draw.io sources of its figures (`protocol/drawio/`, exported with `drawio_export.sh`).
+- `geotreesgnss/`: R package that implements the processing steps of the protocol: base-station positions (CSRS-PPP, AUSPOS or a nearby CORS), rover post-processing with RTKLIB, and survey point positions with reliability checks in the GEO-TREES GNSS point format. See `geotreesgnss/README.md`.
 
-- [ ] Sam recs from time in the field (battery life, logging time, etc.) 3.2 / 3.3.?
-- [x] Sam to send data to John and Fernando
-- [x] Preliminary protocol for the Thais to use
+- `archive/sam_panama/`: Sam Grubinger's 2026 analysis of the Panama test data (`GNSS_Panama_example.qmd`, its rendered `.html` as on `main`; the `solutions_Panama_example.csv` it writes is not tracked). 
+- `archive/john_panama/`: John Godlee's rewrite of the same analysis (`GNSS_Panama_example.qmd`, rendered with `compile.sh` to `GNSS_Panama_example.html`). It reads the site data from `../sites/Panama`, outside the repository.
 
-Figures for GNSS protocol:
-- [-] example of BIOMASS R package adjusment of plot based on coordinates
-- [-] map: comparison of 35-min results and handheld points overlaid on CHM at el Charco, to demonstrate accuracy of handheld. 
-- [ ] example of float and fix points for 5, 10, 20, 35 min at one point, to show how variable solutions are for short durations
-- [ ] map of gigante, with CHM, plot showing points and BIOMASS R output
-- [-] Boxplots showing accuracy, number of sattelites, etc. for 5, 10, 20, 25 min durations.
-- [-] Boxplots showing accuracy, number of sattelites, etc. for PPP vs. local base vs. BCI base. 
+Install the package with:
 
-Test with additional data processing or collection
-- [ ] perform PPP to correct the Gigante local base with global networks
-- [ ] add PPP correction to the comparison of BCI base and local-base-to-BCI base
-- [ ] test Jerome's suggestion for handheld points (2 points for each corner on 2 different days)
-- [ ] test a few longer acquisitions with a local base at El Charco to see if it makes a difference.
+```r
+remotes::install_github("GEO-TREES/GNSS_plot_location", subdir = "geotreesgnss")
+```
 
-Corrections workflow
-- [ ] Follow up with Alex Mandel about getting RTKlib running on NASA MAAP
-- [ ] Repeatable code for processing Emlid solutions to usable points, following the protocol
-- [ ] RTKlib PPP corrections
-- [ ] Automatic download of corrected sattelite path data from NASA JPL (EarthData somewhere)

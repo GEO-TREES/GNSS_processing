@@ -1,0 +1,38 @@
+﻿,Unit,,
+,Emlid Reach RS4,Titan TR7,Leica Viva GS10
+GPS_bands,"L1C/A, L2C, L5","L1, L2, L5","L1, L2, L2C, L5"
+GLONASS_bands,"L1OF, L2OF","L1, L2","L1, L2, L3"
+BeiDou_bands,"B1I, B1C, B2a, B3I","B1, B2, B3","B1, B2, B3"
+Galileo_bands,"E1-B/C, E5a, E6","E1, E5A, E5B","E1, E5a, E5b, AltBOC, E6"
+QZSS_bands,"L1C/A, L1C/B11, L2C, L5","L1, L2, L5","L1, L2C, L5, L6"
+NavIC_bands,"L1-SPS Data, L5-SPS",L5,L5
+SBAS_bands,,L1,"WAAS, EGNOS, MSAS, GAGAN; L-band"
+n_channels,672,440,555
+update rate,<= 10 Hz,20 Hz,5 Hz (20 Hz optional)
+logging_hours,22,11,15
+LoRa_frequency,868/915 MHz,,
+LoRA_distance,<= 8 km,,
+UHF_frequency,410-470 MHz,403-473 MHz,
+UHF_protocol,TRIMTALK 450S,"HI-TARGET, TRIMTALK450S, TRIMMARK III, TRANSEOT, SATEL-3AS",
+UHF_distance,,5-6 km,
+LTE_regions,global,4G LTE (Nano SIM); bands not stated,
+LTE_bands,"FDD-LTE: 1, 2, 3, 4, 5, 7, 8, 12, 13, 18, 19, 20, 26, 28; TD-LTE: 38, 39, 40, 41; UMTS (UHPS/FDD): 1, 2, 5, 8; Quad-band: 850/1900, 900/1800 MHz",,
+correction_protocol,"NTRIP, RTCM3","NTRIP, CMR, RTCM 2.x, RTCM 3.0, RTCM 3.2","NTRIP, Leica, Leica 4G, CMR, CMR+, RTCM 2.2-3.2 MSM"
+position_output_protocol,"NMEA, LLH/XYZ","ASCII: NMEA-0183, binary","NMEA-0183 V4.00, Leica proprietary"
+static_logging_format,"RINEX, NMEA, LLH/XYZ, UBX","RINEX, GNS","Leica raw, RINEX"
+show_pdop,TRUE,TRUE,
+rtk_precision,"H: 7 mm + 1ppm, V: 14 mm + 1ppm","H: 8 mm + 1ppm, V: 15 mm + 1ppm","H: 8 mm + 1ppm, V: 15 mm + 1ppm"
+static_precision,"H: 4 mm + 0.5ppm, V: 8 mm + 1ppm","H: 2.5 mm + 0.5ppm, V: 5 mm + 0.5ppm","H: 3 mm + 0.5ppm, V: 5 mm + 0.5ppm"
+ppk_precision,"H: 5 mm + 0.5ppm, V: 10 mm + 1ppm",,
+temperature_range,-40 -- 65C,-20 -- 45C,-40 -- 65C
+weight_kg,0.927,1.35,1.2 (5.4 with logger)
+ingress_rating,IP68,IP67,IP68
+internal_storage,16 GB internal,16 GB internal,8 GB removable SD card
+max_raw_logging_rate,<= 10 Hz,20 Hz,20 Hz
+battery,"Li-Ion 5000 mAh, 7.2 V (36 Wh), internal","Li-Ion 6800 mAh, 7.4 V, quick-change","2 exchangeable Li-Ion, 6 Ah / 7.4 V"
+external_power,"USB-C PD (5-15 V, 3 A)",6-28 V DC,10.5-28 V DC
+tilt_compensation,Yes (RTK + 2 mm + 0.3 mm/deg),Yes (electronic bubble; no accuracy given),No
+antenna,Integrated; NGS-calibrated (ANTEX via NGS ANTCAL); ARP at receiver base; L1/L2/L5 PCO 95/77/80 mm,Integrated; TNC port for external UHF antenna; no published calibration found,External: AS10 / AS05 (standard) or AR10 / AR20 / AR25 (choke-ring)
+wireless,"Bluetooth 5.1, Wi-Fi 802.11a/b/g/n","Bluetooth 4.0, Wi-Fi, NFC",Bluetooth 2.0 + EDR (class 2)
+field_software,Emlid Flow (mobile and web),,Leica Captivate or SmartWorx Viva
+source,"Emlid Reach RS4 datasheet (LoRa & UHF), cdn.emlid.com; docs.emlid.com Reach RS4 specs (antenna offsets)",TR7 user manual pp. 32-33 (manualslib 1978773); TR7 datasheet EN 2021-05-28,Leica Viva GS10 datasheet 774162

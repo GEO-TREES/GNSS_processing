@@ -1,0 +1,88 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.0.4 Chrome/138.0.7204.97 Electron/37.2.1 Safari/537.36" version="28.0.4">
+  <diagram name="Parts 2-3" id="Parts_2-3">
+    <mxGraphModel dx="1584" dy="948" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cluster_2" value="Part 2: each rover file" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=14;fontFamily=Helvetica;container=1;collapsible=0;" parent="1" vertex="1">
+          <mxGeometry x="20" y="75" width="501" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="d_ovl" value="Rover file overlaps in&lt;br&gt;time with a field&lt;br&gt;base-station log?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="cluster_2" vertex="1">
+          <mxGeometry x="103" y="37" width="257" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="nopp" value="Cannot be post-processed:&lt;br&gt;re-survey the point" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;fontFamily=Helvetica;" parent="cluster_2" vertex="1">
+          <mxGeometry x="10" y="191" width="187" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="Process in static mode against base&lt;br&gt;(Emlid Studio or rtk_static()),&lt;br&gt;output “All solutions” .pos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="cluster_2" vertex="1">
+          <mxGeometry x="229" y="184" width="241" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster_3" value="Part 3: position and uncertainty &lt;br&gt;of each survey point" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=14;fontFamily=Helvetica;container=1;collapsible=0;" parent="1" vertex="1">
+          <mxGeometry x="128" y="350" width="586" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="d_rel" value="≥ 2 fixed epochs, AND&lt;br&gt;SD of fixed epochs ≤ 5 cm&lt;br&gt;(lateral and vertical)?&lt;br&gt;(pos2loc(): rover_reliable)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="70" y="37" width="345" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="rel" value="Reliable point&lt;br&gt;Position: pos2loc(), Emlid best solution&lt;br&gt;(last fixed epoch)&lt;br&gt;Uncertainty: SD of fixed epochs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="22" y="323" width="269" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="unrel" value="Unreliable point&lt;br&gt;Position: pos2loc(), Emlid best solution&lt;br&gt;(last epoch of best quality present)&lt;br&gt;No trustworthy uncertainty" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="306" y="323" width="270" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="l0" value="Record position, uncertainty and reliability&lt;br&gt;columns in the L0 data (Section 9).&lt;br&gt;Keep all points: unreliable ones are flagged" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="62" y="435" width="274" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d_enough" value="Enough reliable points&lt;br&gt;to fit plot polygon?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="62" y="534" width="273" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="fit" value="Fit plot polygon (Section 6),&lt;br&gt;excluding or down-weighting&lt;br&gt;unreliable points" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="10" y="657" width="212" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="resurvey" value="If possible, re-survey unreliable points:&lt;br&gt;longer survey period, canopy gaps&lt;br&gt;with measured offset, another day (Section 3.3).&lt;br&gt;Otherwise fit with all points and uncertainties" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;fontFamily=Helvetica;" parent="cluster_3" vertex="1">
+          <mxGeometry x="254" y="650" width="321" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="base_ok2" value="Field base-station position&lt;br&gt;from Part 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="60" y="20" width="181" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="rov" value="Rover file of one survey point&lt;br&gt;(RINEX)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;fontFamily=Helvetica;" parent="1" vertex="1">
+          <mxGeometry x="263" y="20" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="base_ok2" target="d_ovl" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="rov" target="d_ovl" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_ovl" target="nopp" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="yes" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d_ovl" target="p2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p2" target="d_rel" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="yes" style="exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_rel" target="rel" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="d_rel" target="unrel" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="rel" target="l0" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="unrel" target="l0" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;" parent="1" source="l0" target="d_enough" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="yes" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" parent="1" source="d_enough" target="fit" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="no" style="rounded=0;html=1;strokeColor=#444444;fontSize=11;fontFamily=Helvetica;endArrow=block;endFill=1;labelBackgroundColor=#FFFFFF;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d_enough" target="resurvey" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
