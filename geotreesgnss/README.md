@@ -65,7 +65,7 @@ CSRS-PPP of the field base is usually as good or better.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("GEO-TREES/GNSS_plot_location", subdir = "geotreesgnss")
+remotes::install_github("GEO-TREES/GNSS_processing", subdir = "geotreesgnss")
 ```
 
 ## Example

@@ -9,6 +9,6 @@ Protocol and code for geo-locating GEO-TREES plots with GNSS.
 Install the R package with:
 
 ```r
-remotes::install_github("GEO-TREES/GNSS_plot_location", subdir = "geotreesgnss")
+remotes::install_github("GEO-TREES/GNSS_processing", subdir = "geotreesgnss")
 ```
 

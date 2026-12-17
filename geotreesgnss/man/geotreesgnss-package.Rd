@@ -28,8 +28,8 @@ results.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/GEO-TREES/GNSS_plot_location}
-  \item Report bugs at \url{https://github.com/GEO-TREES/GNSS_plot_location/issues}
+  \item \url{https://github.com/GEO-TREES/GNSS_processing}
+  \item Report bugs at \url{https://github.com/GEO-TREES/GNSS_processing/issues}
 }
 
 }
